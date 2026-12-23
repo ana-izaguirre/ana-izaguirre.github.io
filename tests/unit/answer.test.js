@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAssistant, MAX_OFFER } from '../../js/answer.js';
+import { CASES, JOBS, PROJECTS } from '../../js/content.js';
 
 const es = createAssistant('es');
 const en = createAssistant('en');
@@ -17,7 +18,7 @@ test('answers quote the job where the technology was used', () => {
 
 test('what is not in the CV is said, not guessed', () => {
   assert.match(es.ask('¿Sabes Salesforce?').text[0], /^Salesforce no aparece/);
-  assert.match(en.ask('Do you know Terraform and Kafka?').text[0], /Kafka, Terraform isn’t/);
+  assert.match(en.ask('Do you know Terraform and Rust?').text[0], /Rust, Terraform isn’t/);
   for (const q of ['¿Cuál es tu salario?', '¿Tienes hijos?', 'xyzzy']) assert.equal(es.ask(q).text[0], es.t.none, q);
 });
 
@@ -27,7 +28,7 @@ test('a question made only of generic words still searches', () => {
 
 test('a filter limits where answers come from', () => {
   assert.match(titles(es.ask('TypeScript', 'proj'))[0], /PoC \/ Lab/);
-  assert.equal(es.ask('Datadog', 'proj').text[0], es.t.none);
+  assert.equal(es.ask('Datadog', 'proj').text[0], es.t.none_here);
 });
 
 test('asking for the CV links to the file in the right language', () => {
@@ -36,17 +37,18 @@ test('asking for the CV links to the file in the right language', () => {
 });
 
 test('the matcher sorts technologies by real level', () => {
-  const { text, blocks } = es.fit('Node.js, TypeScript, AWS, SonarQube. Java y PHP. Python. C++. Kafka.');
+  const { text, blocks } = es.fit('Node.js, TypeScript, AWS, SonarQube. Java y PHP. PostgreSQL. Python. C++. Kafka. Terraform.');
   assert.deepEqual(Object.fromEntries(blocks), {
-    [es.t.fit_s]: 'Node.js, TypeScript, AWS, SonarQube', [es.t.fit_b]: 'Java, PHP', [es.t.fit_m]: 'C++', [es.t.fit_l]: 'Python', [es.t.fit_n]: 'Kafka',
+    [es.t.fit_s]: 'Node.js, TypeScript, AWS, SonarQube', [es.t.fit_b]: 'Java, PHP', [es.t.fit_m]: 'C++', [es.t.fit_p]: 'PostgreSQL', [es.t.fit_l]: 'Python', [es.t.fit_t]: 'Kafka (RabbitMQ, SNS/SQS)', [es.t.fit_n]: 'Terraform',
   });
-  assert.equal(text[0], es.t.fit_mid);
+  assert.equal(text[0], 'Reconozco 11 tecnologías; 4 con experiencia profesional demostrada.');
 });
 
-test('the verdict follows the share of production experience', () => {
-  assert.equal(en.fit('Node.js, GraphQL and React').text[0], en.t.fit_hi);
-  assert.equal(en.fit('Java, Spring, Kotlin and AWS').text[0], en.t.fit_lo);
-  assert.equal(en.fit('Rust and Ruby').text[0], en.t.fit_lo);
+test('the matcher counts evidence and never rates the fit', () => {
+  assert.equal(en.fit('Rust and Ruby').text[0], 'I recognise 2 technologies; 0 with demonstrated professional experience.');
+  assert.equal(en.fit('React').text[0], 'I recognise 1 technology; 1 with demonstrated professional experience.');
+  assert.equal(es.fit('React').text[0], 'Reconozco 1 tecnología; 1 con experiencia profesional demostrada.');
+  for (const a of [es, en]) assert.doesNotMatch(JSON.stringify(a.fit('Node.js, AWS and Rust')), /%|encaje|high fit|low fit/i);
 });
 
 test('JavaScript is not Java, and "go to market" is not Go', () => {
@@ -83,4 +85,49 @@ test('technologies that are not a strength today say so', () => {
   assert.match(es.ask('¿Has usado Java?').foot, /^Java: lo he usado/);
   assert.match(es.ask('¿Has usado CUDA?').foot, /máster/);
   assert.equal(es.ask('¿Has usado Datadog?').foot, undefined);
+});
+
+test('something similar is offered as similar, not as experience', () => {
+  assert.equal(es.ask('¿Has usado Kafka?').text[0], 'Kafka no aparece en mi CV. Lo más parecido que he usado: RabbitMQ, SNS/SQS.');
+  assert.match(en.ask('Have you used Azure?').text[0], /isn’t in my CV\. The closest I’ve used: AWS/);
+});
+
+test('work authorization and place of work are plain, and never read as pending', () => {
+  for (const q of ['¿Tienes permiso de trabajo?', '¿Necesitas visado?', '¿Necesitas patrocinio?']) assert.match(es.ask(q).text[0], /^Tengo autorización para trabajar en España/, q);
+  for (const q of ['Do you need sponsorship?', 'Are you authorized to work in Spain?', 'Do you need a visa?']) assert.match(en.ask(q).text[0], /^I’m authorized to work in Spain/, q);
+  assert.match(es.ask('¿Puedes trabajar presencial en Zaragoza?').text[0], /presencial en Zaragoza/);
+  assert.match(en.ask('Can you work on-site?').text[0], /on site in Zaragoza/);
+  assert.match(titles(es.ask('¿Qué guías de visado hay en latino-migra?'))[0], /latino-migra/);
+});
+
+test('it presents a software engineer, with AI as growth', () => {
+  assert.match(es.ask('¿Eres Tech Lead?').text[0], /Soy Software Engineer/);
+  assert.match(en.ask('Have you been a team manager?').text[0], /not looking for a management role/);
+  assert.match(es.ask('¿Tienes experiencia con IA?').text[0], /No tengo experiencia comercial en machine learning/);
+  assert.match(en.ask('What is your English level?').text[0], /B2\+/);
+  assert.match(en.ask('How many years of experience do you have?').text[0], /More than 8 years/);
+  assert.match(es.ask('¿Por qué dejaste Allergan?').text[0], /reducción de plantilla/);
+  assert.match(es.ask('¿Sabes PostgreSQL?').foot, /proyectos personales/);
+});
+
+test('projects are found however their name is written', () => {
+  for (const q of ['LatinoMigra', 'latino-migra', 'latino migra']) assert.match(titles(es.ask(q))[0], /^latino-migra/, q);
+  assert.match(titles(en.ask('How do you measure search quality?'))[0], /mcp-docs-search/);
+});
+
+test('every technology called professional is shown in a job', () => {
+  // The words of the offer matcher against the tags of the jobs, so a level cannot drift from its evidence.
+  const evidence = JSON.stringify(JOBS);
+  const claimed = en.fit('Node.js TypeScript GraphQL Express Lambda SQS RabbitMQ DynamoDB MongoDB React Angular Docker Kubernetes "GitHub Actions" Datadog Jest Cypress SonarQube').blocks[0];
+  assert.equal(claimed[0], en.t.fit_s);
+  for (const name of claimed[1].split(', ')) assert.ok(name.split('/').some((x) => evidence.includes(x)), name);
+});
+
+test('each case belongs to a project and tells the same parts in both languages', () => {
+  const ids = PROJECTS.map((p) => p.id);
+  for (const c of CASES) {
+    assert.ok(ids.includes(c.project), c.id);
+    assert.deepEqual(Object.keys(c.es[1]), ['ctx', 'role', 'how', 'decs', 'rel', 'res', 'learn']);
+    assert.deepEqual(Object.keys(c.es[1]), Object.keys(c.en[1]));
+  }
 });
