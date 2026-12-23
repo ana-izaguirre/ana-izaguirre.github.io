@@ -30,9 +30,6 @@ export const test = base.extend({
       };
     }
 
-    // Test runs must not count as visits. A test's own route wins over this one.
-    await page.route(/cloudflareinsights\.com/, (route) => route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: '' }));
-
     await use(page);
     await take();
     fs.mkdirSync(RAW, { recursive: true });

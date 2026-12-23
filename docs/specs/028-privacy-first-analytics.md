@@ -1,6 +1,6 @@
 # 028 — Privacy-first analytics
 
-**Status:** built, off. It turns on when the site token is set.
+**Status:** on, with Cloudflare's automatic setup (changed by spec 031).
 
 ## Purpose
 
@@ -28,36 +28,23 @@ copied emails; recordings or heatmaps.
 
 ## Architecture
 
-- `tools/analytics.js` holds the token and the official manual snippet.
-- `tools/build.js` adds it once, last in `<body>`, to `index.html` and
-  `en/index.html`. The 404 page has none.
-- As a module it is deferred. No file in `js/` knows it exists.
-- The script comes from `static.cloudflareinsights.com` and reports to
-  `cloudflareinsights.com`.
-- With a token, the footer says so in both languages. Without one, it does not.
-- The token is public by design. It is not a secret, and no API key is involved.
+Cloudflare adds its script to the pages when it serves `anaizaguirre.com`. The
+repository has no token and no snippet. The footer says who measures, in both
+languages.
 
-Rejected: Cloudflare's automatic injection. It needs no code, but nothing in the
-repository would show it, and it would add a second script to the page.
+This spec first chose a snippet in the pages, so the repository would show it.
+Automatic setup was already measuring, and both together would load two scripts.
 
 ## Configuration
 
-1. Cloudflare dashboard → Web Analytics → `anaizaguirre.com` → Manage site.
-   Add the site first if it is not listed.
-2. Choose **Enable with JS Snippet installation**. This matters: with automatic
-   setup on, Cloudflare injects its own copy and the page would load two.
-3. Copy the token: the 32 characters after `"token":` in the snippet.
-4. Set `TOKEN` in `tools/analytics.js`, run `npm run build`, open a PR.
+Cloudflare dashboard → Web Analytics → the site list → Manage site. Check there
+whether visitors from the EU are excluded: if they are, Spain is not counted.
 
 ## Verification
 
-1. `npm run qa`. With a token, the tests expect one script per page.
-2. After the deploy, open `/` and `/en/` without an ad blocker. In the network
-   panel, `beacon.min.js` appears once and `/cdn-cgi/rum` answers 204 or 200.
-3. The visit shows up in Web Analytics within minutes. Only this proves that
-   measuring works.
-4. Filter the dashboard by Host `anaizaguirre.com`. The copy on github.io,
-   previews and test runs load the same page, so they may report too.
+1. Open `/` and `/en/` without an ad blocker. In the network panel, the script
+   appears once and `/cdn-cgi/rum` answers 204 or 200.
+2. The visit shows up in Web Analytics. Only this proves that measuring works.
 
 ## Privacy considerations
 
@@ -77,10 +64,10 @@ This is engineering judgement, not legal advice.
   it outside the EU. The footer therefore says who measures and what happens to
   the address. A full privacy page is not included.
 - **Processor.** Check that Cloudflare's data processing terms cover the account.
-- **EU visitors.** Cloudflare's option to exclude them lowers these risks, but
-  only with automatic setup, and it would hide the visits from Spain.
+- **EU visitors.** Cloudflare's option to exclude them lowers these risks, but it
+  hides the visits from Spain.
 
 ## Rollback
 
-Set `TOKEN` to `''`, run `npm run build` and deploy: script and footer line go.
-At once, without a deploy: choose Disable in Manage site, which stops the data.
+Choose Disable in Manage site, then remove the footer sentence in
+`tools/build.js` and publish.

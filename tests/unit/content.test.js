@@ -53,3 +53,11 @@ test('hybrid or remote is never said without on site', () => {
     }
   }
 });
+
+test('both pages say who measures the visits', () => {
+  for (const [lang, file] of [['es', 'index.html'], ['en', 'en/index.html']]) {
+    const page = readFileSync(file, 'utf8');
+    assert.ok(page.includes(UI[lang].analytics), file);
+    assert.match(page, /cloudflare\.com\/[^"]*privacypolicy/, file);
+  }
+});
