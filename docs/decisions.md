@@ -5,6 +5,8 @@ was decided, why, and what would change the decision.
 
 ## D1. CSS stays inline in `index.html`
 
+> Superseded by D11 (spec 027).
+
 - **Decision.** All CSS lives in a `<style>` block in `index.html`.
 - **Why.** A separate stylesheet is a render-blocking request. On Lighthouse's
   simulated slow 4G, each extra round trip before the first paint costs about
@@ -14,6 +16,8 @@ was decided, why, and what would change the decision.
   the non-critical part would pay for its own request.
 
 ## D2. The script loads after the first frame
+
+> Superseded by D11 (spec 027).
 
 - **Decision.** `app.js` is requested from a `requestAnimationFrame` plus
   `setTimeout` after the first paint.
@@ -33,6 +37,8 @@ was decided, why, and what would change the decision.
 
 ## D4. The CV document is a data source, not a screen
 
+> Superseded by D12 (spec 027).
+
 - **Decision.** On screen, only "About" and "Projects" are shown. The rest of
   the CV stays in the markup with `.cv-only`: hidden by `@media screen`,
   printed in the PDF, and indexed by the search.
@@ -43,6 +49,8 @@ was decided, why, and what would change the decision.
   "see it in the CV" link.
 
 ## D5. One question box
+
+> Superseded by D13 (spec 027).
 
 - **Decision.** The cover box is the only input. The section below shows
   answers, suggestions and history.
@@ -85,6 +93,8 @@ was decided, why, and what would change the decision.
 
 ## D10. Motion in CSS, scroll-driven, with a switch
 
+> Superseded by D14 (spec 027).
+
 - **Decision.** Motion on scroll (arriving content, the cover parallax, the
   reading line, counting figures) uses CSS scroll-driven animations
   (`animation-timeline: view()` and `scroll()`), behind `@supports`,
@@ -98,3 +108,34 @@ was decided, why, and what would change the decision.
   still page that reduced motion gives. It is saved like the theme and
   applied before the first frame.
 
+## D11. A stylesheet, and content in the HTML
+
+- **Decision.** Styles live in `styles.css`; the script is a module and holds no
+  content. Every text is in the HTML.
+- **Why.** The redesign cut CSS from 60 KB to about 20 KB and moved the scene out,
+  so the extra request no longer costs the score: Lighthouse stays at 100.
+- **Revisit if** mobile performance drops below 100 on a quiet machine.
+
+## D12. One content file, rendered by a script, committed
+
+- **Decision.** `js/content.js` holds both languages. `tools/build.js` renders the
+  pages, and the output is committed. CI fails if it is out of date.
+- **Why.** Each language needs its own URL, title and preview, and hand-kept
+  copies drift. Committing the output keeps the deploy free of a build.
+- **Consequence.** Scripts and styles are addressed by content hash (`?v=`), with
+  an import map for the modules, so they can be cached for a year.
+
+## D13. The assistant retrieves; it does not generate
+
+- **Decision.** A keyword search over the CV answers inside the browser. What is
+  not in the CV is said so. The job matcher lists technologies by real level and
+  gives no percentage.
+- **Why.** A recruiter must be able to trust every line. It also keeps job posts
+  private: they never leave the page. Dictation is the exception, because some
+  browsers transcribe on their provider's servers, and the page says so.
+
+## D14. Motion is the fireflies, with a switch
+
+- **Decision.** Only the cover's lights move by themselves. "Lights off" hides
+  them; `prefers-reduced-motion` stops them.
+- **Why.** WCAG 2.2.2 asks for a way to stop motion longer than five seconds.
