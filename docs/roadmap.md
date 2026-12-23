@@ -35,6 +35,7 @@ metrics on every project, honest "good fit / bad fit").
 | 24 | A stat row on the cover: years in production, companies, own projects, from the story's own counters | Medium-high | Low | S | Done (spec 017) |
 | 25 | Section exits: each section ends in one text link to the next ("See the projects →", "Let's talk →") | Medium | Low | S | Removed: added nothing |
 | 26 | Redesign: clean night cover with portrait, a page per language, assistant in a window, lab vs production | **Highest** for recruiters | Medium | L | Done (spec 027) |
+| 27 | Privacy-first analytics: aggregate visits and real speed, no cookies | Medium | Low | S | Built, off until the site token is set (spec 028) |
 
 ## Why this order
 
