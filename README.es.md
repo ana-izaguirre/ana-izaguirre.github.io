@@ -19,7 +19,7 @@ Las visitas se miden de forma agregada con Cloudflare Web Analytics, que no guar
 
 ## Calidad
 
-Playwright, axe-core sin errores, Lighthouse 100 en móvil y escritorio, y cobertura del 100 % del JavaScript.
+Playwright, axe-core sin errores, Lighthouse 100 en escritorio y 99-100 en móvil, y cobertura del 100 % del JavaScript.
 
 ```bash
 npm ci && npx playwright install --with-deps chromium
