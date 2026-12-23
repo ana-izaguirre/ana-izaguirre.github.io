@@ -63,11 +63,13 @@ function meta(lang, t) {
   const url = SITE + PATH[lang];
   const image = `${SITE}/og-${lang}.png`;
   const person = {
-    '@context': 'https://schema.org', '@type': 'Person', name: 'Ana Izaguirre', jobTitle: t.job, description: t.desc, url: SITE + '/', image: `${SITE}/img/ana-840.webp`, email: 'mailto:' + LINKS.mail,
+    '@type': 'Person', '@id': `${SITE}/#ana`, name: 'Ana Izaguirre', jobTitle: t.job, description: t.desc, url: SITE + '/', image: `${SITE}/img/ana-840.webp`, email: 'mailto:' + LINKS.mail,
     sameAs: [LINKS.in, LINKS.gh], address: { '@type': 'PostalAddress', addressLocality: 'Zaragoza', addressCountry: 'ES' }, knowsLanguage: ['es', 'en', 'pt'],
     knowsAbout: ['Node.js', 'TypeScript', 'GraphQL', 'AWS', 'React', 'Event-driven architecture', 'Observability'],
     alumniOf: [{ '@type': 'CollegeOrUniversity', name: 'Universidade da Coruña' }, { '@type': 'CollegeOrUniversity', name: 'Universidad Nacional Autónoma de Honduras' }],
   };
+  // ProfilePage is the type Google documents for a page about one person.
+  const profile = { '@context': 'https://schema.org', '@type': 'ProfilePage', url, inLanguage: lang, mainEntity: person };
   return `<meta name="description" content="${esc(t.desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="${url}">
@@ -85,7 +87,7 @@ function meta(lang, t) {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(t.og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">${JSON.stringify(person)}</script>
+<script type="application/ld+json">${JSON.stringify(profile)}</script>
 <script type="importmap">${importMap}</script>`;
 }
 

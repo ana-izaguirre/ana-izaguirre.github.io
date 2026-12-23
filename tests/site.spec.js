@@ -26,7 +26,8 @@ test('each language has its own page, and they point at each other', async ({ pa
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://anaizaguirre.com${path}`);
     await expect(page.locator('link[hreflang]')).toHaveCount(3);
     await expect(page).toHaveTitle(/^Ana Izaguirre/);
-    const person = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    const { '@type': type, mainEntity: person } = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(type).toBe('ProfilePage');
     expect(person['@type']).toBe('Person');
     expect(person.sameAs).toHaveLength(2);
   }
