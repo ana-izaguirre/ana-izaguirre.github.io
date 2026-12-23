@@ -13,7 +13,7 @@ github.io instead of anaizaguirre.com.
 - Cover with one promise, availability, two actions and the portrait.
 - Journey as accordions: context, decision, result. Projects labelled PoC / Lab.
 - 30-second summary for recruiters. Assistant in a window, with a job matcher.
-- `/en/` as a real page. Cloudflare Pages files. CVs updated and reprinted.
+- `/en/` as a real page. Cloudflare files. CVs updated and reprinted.
 - On phones, a bottom bar to every section and back to the top.
 
 ## Out of scope

@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers, static assets only: there is no server code.
+  // Workers Builds deploys main and uploads a preview for every other branch.
+  "name": "ana-izaguirre",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    // What is not in .assetsignore gets published.
+    "not_found_handling": "404-page"
+  }
+}

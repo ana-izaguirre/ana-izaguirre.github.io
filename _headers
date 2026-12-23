@@ -1,4 +1,4 @@
-# Cloudflare Pages. Later rules add to earlier ones.
+# Cloudflare static assets. Later rules add to earlier ones.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

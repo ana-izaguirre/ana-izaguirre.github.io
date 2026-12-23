@@ -6,3 +6,4 @@ test-results/
 lighthouse-report/
 __pycache__/
 coverage/
+.wrangler/

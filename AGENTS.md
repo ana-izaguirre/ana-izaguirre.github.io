@@ -81,7 +81,7 @@ Lightweight spec-driven development:
 | Assistant | `js/chat.js`, `js/voice.js` | loaded the first time it opens |
 | Assistant's answers | `js/answer.js`, `js/search.js` | pure, unit-tested in Node (D9) |
 | Downloadable CVs | `tools/cv/*.html` → PDFs | `npm run cv`; fails if one passes a page |
-| Hosting rules | `_headers`, `_redirects` | Cloudflare Pages |
+| Hosting | `wrangler.jsonc`, `.assetsignore`, `_headers`, `_redirects` | Cloudflare Workers, static assets; a new private folder must go in `.assetsignore` |
 
 ## Pitfalls that already happened
 

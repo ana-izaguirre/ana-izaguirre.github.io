@@ -36,9 +36,9 @@ npm run cv                    # reprint both PDFs from tools/cv/
 
 Decisions and specs are in `docs/`.
 
-## Deploy on Cloudflare Pages
+## Deploy
 
-Framework preset: none. Build command: empty. Output directory: `/`. `_headers` and `_redirects` are picked up from there.
+Cloudflare Workers serves the repository as static assets (`wrangler.jsonc`), leaving out what `.assetsignore` lists. It needs no build command. Pushing to `main` publishes; other branches get a preview.
 
 ## Credits
 

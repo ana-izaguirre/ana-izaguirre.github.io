@@ -28,6 +28,6 @@ npm run build                 # tras editar js/, styles.css o tools/build.js
 npm run cv                    # vuelve a generar los dos PDF desde tools/cv/
 ```
 
-## Publicar en Cloudflare Pages
+## Publicar
 
-Framework: ninguno. Comando de build: vacío. Carpeta de salida: `/`.
+Cloudflare Workers sirve el repositorio como archivos estáticos (`wrangler.jsonc`), sin lo que indica `.assetsignore`. No necesita comando de build. Al subir a `main` se publica; las demás ramas generan una vista previa.
