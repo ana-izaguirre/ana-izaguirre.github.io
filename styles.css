@@ -1,6 +1,6 @@
 @font-face{font-family:Fraunces;src:url(/fonts/fraunces.woff2) format("woff2");font-weight:300 800;font-display:swap}
-@font-face{font-family:Nunito;src:url(/fonts/nunito.woff2) format("woff2");font-weight:100 550;font-display:swap}
-@font-face{font-family:Nunito;src:url(/fonts/nunito-bold.woff2) format("woff2");font-weight:551 900;font-display:swap}
+@font-face{font-family:Nunito;src:url(/fonts/nunito-2.woff2) format("woff2");font-weight:100 550;font-display:swap}
+@font-face{font-family:Nunito;src:url(/fonts/nunito-bold-2.woff2) format("woff2");font-weight:551 900;font-display:swap}
 /* Fallbacks with the web fonts' proportions, so the swap moves nothing (tools/font-fallback.py). */
 @font-face{font-family:"Fraunces Fallback";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("LiberationSerif"),local("Times");size-adjust:118.34%;ascent-override:82.65%;descent-override:21.55%;line-gap-override:0%}
 @font-face{font-family:"Fraunces Fallback";font-weight:700;src:local("Times New Roman Bold"),local("TimesNewRomanPS-BoldMT"),local("Liberation Serif Bold"),local("LiberationSerif-Bold"),local("Times Bold");size-adjust:118.34%;ascent-override:82.65%;descent-override:21.55%;line-gap-override:0%}
@@ -23,7 +23,7 @@ svg.solid{fill:currentColor;stroke:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:fixed;left:12px;top:-80px;z-index:50;background:var(--fill);color:var(--on);padding:.7rem 1rem;border-radius:8px;font-weight:700}.skip:focus{top:8px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-.mob.mob,.l1{display:none}.l2{white-space:nowrap;font-weight:500;color:var(--soft)}.l2 b{font-weight:inherit}.l2 .on{color:var(--text);font-weight:800}.small{font-size:.9rem;color:var(--soft)}
+.mob.mob,.l1,.on-paper{display:none}.l2{white-space:nowrap;font-weight:500;color:var(--soft)}.l2 b{font-weight:inherit}.l2 .on{color:var(--text);font-weight:800}.small{font-size:.9rem;color:var(--soft)}
 /* controls */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.5rem 1rem;border-radius:10px;background:var(--fill);color:var(--on);border:1.5px solid var(--fill);font-weight:700;text-decoration:none;transition:filter .18s,border-color .18s,background-color .18s}
 .btn:hover{filter:brightness(1.07)}.btn.big{min-height:52px;padding:.6rem 1.5rem;font-size:1.08rem}.btn.ghost{background:none;color:var(--text);border-color:var(--ctl)}.btn.ghost:hover{border-color:var(--amber)}
@@ -127,6 +127,6 @@ body:has(#chat[open]) .fab,body:has(#chat[open]) .up{visibility:hidden}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 /* print: the whole journey, open, in black on white */
 @media print{:root,html[data-theme]{--bg:#fff;--bg2:#fff;--up:#fff;--line:#ccc;--ctl:#999;--text:#000;--soft:#333;--amber:#6b3a08;--glow:transparent;color-scheme:light}
-@page{margin:14mm}body{font-size:10pt;line-height:1.4}.bar,.dock,.fab,.up,.lights,.flies,.portrait,.signs,.cta,.skip,.tabs,.plus,.row,footer,dialog:not([open]),.avail .mob{display:none!important}
-.hero .wrap{display:block;min-height:0}.copy{padding:0;text-align:left;align-items:flex-start}h1{font-size:20pt}h1 span{display:inline}.sec{padding-top:14pt}.sec h2{font-size:15pt}details::details-content{content-visibility:visible;block-size:auto;opacity:1}.js .panel:not(.on){display:block}.panel{padding-top:6pt}.rail{display:block}.card,.cdr,#jobs details{break-inside:avoid}.card{border:0;border-top:1px solid #ccc;border-radius:0;padding:8pt 0}
-body:has(dialog.modal[open])>*:not(dialog.modal){display:none}dialog.modal[open]{position:static;border:0;width:auto;max-height:none}.modal .row,.modal .ico{display:none!important}}
+@page{margin:14mm}.on-paper{display:block;margin-bottom:10pt;padding-bottom:6pt;border-bottom:1px solid #ccc}.on-paper b{display:block;font:650 20pt/1.3 var(--serif)}.modal .small{display:none}body{font-size:10pt;line-height:1.4}.bar,.dock,.fab,.up,.lights,.flies,.portrait,.signs,.cta,.skip,.tabs,.plus,.row,footer,dialog:not([open]),.avail .mob{display:none!important}
+.hero .wrap{display:block;min-height:0}.copy{padding:0;text-align:left;align-items:flex-start}h1{font-size:20pt}h1 span{display:inline}.sec{padding-top:14pt}.sec h2{font-size:15pt}details::details-content{content-visibility:visible;block-size:auto;opacity:1}.js .panel:not(.on){display:block}.panel{padding-top:6pt}.rail{display:block}.wrap{padding:0}.cdr{grid-template-columns:repeat(3,1fr);gap:12pt;padding:4pt 0}.open{padding:0 0 6pt}#jobs summary{padding:6pt 0;grid-template-columns:5rem 1fr}.card,.cdr,#jobs summary{break-inside:avoid}#jobs summary,h2,.lead{break-after:avoid}.say,.sub{font-size:11pt}.card{border:0;border-top:1px solid #ccc;border-radius:0;padding:8pt 0}
+body:has(dialog.modal[open])>*:not(dialog.modal){display:none}dialog.modal[open]{position:static;margin:0;padding:0;border:0;width:auto;max-height:none}.modal .row,.modal .ico{display:none!important}}

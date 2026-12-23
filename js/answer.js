@@ -1,6 +1,6 @@
 // What the assistant can say, as pure functions: no DOM, unit-tested in Node.
 // It only quotes content.js. There is no model behind it, so it cannot invent.
-import { CHIPS, JOBS, LINKS, PROJECTS, SKILLS, TERMS, UI } from './content.js';
+import { CHIPS, FACTS, JOBS, LINKS, PROJECTS, SKILLS, TERMS, UI } from './content.js';
 import { createIndex, search, tokenize } from './search.js';
 
 export const MAX_OFFER = 6000;
@@ -42,6 +42,9 @@ export function createAssistant(lang) {
 
   function ask(question, filter = 'all') {
     const text = question.slice(0, MAX_QUESTION);
+    const fact = filter === 'all' && FACTS.find((f) => f.ask.test(text));
+    if (fact) return { text: [fact[lang]], link: goTo(fact.to) };
+
     const missing = named('n', text);
     if (missing.length) return { text: [t.absent(missing.join(', '))], link: write };
 
@@ -55,9 +58,12 @@ export function createAssistant(lang) {
 
     const quoted = hits.map((hit) => docs.find((doc) => doc.id === hit.id));
     const [first] = quoted;
+    // Say the level too: having used Java once is not the same as knowing it today.
+    const level = ['b', 'm', 'l'].find((l) => named(l, text).length);
     return {
       text: [],
       blocks: quoted.map((doc, i) => [doc.title, hits[i].lines.map((n) => doc.lines[n].text).join(' ')]),
+      foot: level && `${named(level, text).join(', ')}: ${t['fit_' + level].toLowerCase()}.`,
       link: first.to === 'cv' ? { href: LINKS.cv[lang], label: 'cvd_a' } : goTo(first.to),
     };
   }

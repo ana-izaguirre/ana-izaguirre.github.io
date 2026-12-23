@@ -1,6 +1,10 @@
 // Dictation and reading aloud with the Web Speech API. Both are extras: where
 // the browser lacks them, or refuses, the caller gets a reason it can show.
 const TAG = { es: 'es-ES', en: 'en-US' };
+/** Browser error codes to the message that says what to do about them. */
+const REASON = {
+  'not-allowed': 'mic_denied', 'service-not-allowed': 'mic_denied', 'language-not-supported': 'mic_lang', 'no-speech': 'mic_quiet', network: 'mic_net',
+};
 
 /** One dictation at a time. `on` receives text, state changes and errors. */
 export function createDictation(lang, on) {
@@ -20,7 +24,7 @@ export function createDictation(lang, on) {
       recognition = new Recognition();
       recognition.lang = TAG[lang];
       recognition.onresult = (event) => on.text([...event.results].map((r) => r[0].transcript).join(' '));
-      recognition.onerror = ({ error }) => { if (error !== 'aborted') on.error(/not-allowed/.test(error) ? 'mic_denied' : 'mic_busy'); };
+      recognition.onerror = ({ error }) => { if (error !== 'aborted') on.error(REASON[error] ?? 'mic_busy'); };
       recognition.onend = () => { recognition = null; on.state(false); };
       recognition.start();
       on.state(true);

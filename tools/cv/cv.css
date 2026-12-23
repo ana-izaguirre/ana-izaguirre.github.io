@@ -1,7 +1,7 @@
 /* One A4 page. Printed to PDF by tools/cv.js. */
 @font-face{font-family:Fraunces;src:url(/fonts/fraunces.woff2) format("woff2");font-weight:300 800}
-@font-face{font-family:Nunito;src:url(/fonts/nunito.woff2) format("woff2");font-weight:100 550}
-@font-face{font-family:Nunito;src:url(/fonts/nunito-bold.woff2) format("woff2");font-weight:551 900}
+@font-face{font-family:Nunito;src:url(/fonts/nunito-2.woff2) format("woff2");font-weight:100 550}
+@font-face{font-family:Nunito;src:url(/fonts/nunito-bold-2.woff2) format("woff2");font-weight:551 900}
 @page{size:A4;margin:8mm 12mm}
 *{box-sizing:border-box}html{font-size:16px}
 body{margin:0;background:#fff;color:#111;font:400 7.9pt/1.24 Nunito,sans-serif}

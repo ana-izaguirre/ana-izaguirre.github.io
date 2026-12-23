@@ -18,7 +18,7 @@ test('answers quote the job where the technology was used', () => {
 test('what is not in the CV is said, not guessed', () => {
   assert.match(es.ask('¿Sabes Salesforce?').text[0], /^Salesforce no aparece/);
   assert.match(en.ask('Do you know Terraform and Kafka?').text[0], /Kafka, Terraform isn’t/);
-  for (const q of ['¿Cuál es tu salario?', '¿Tienes certificaciones?', '¿Tienes hijos?', 'xyzzy']) assert.equal(es.ask(q).text[0], es.t.none, q);
+  for (const q of ['¿Cuál es tu salario?', '¿Tienes hijos?', 'xyzzy']) assert.equal(es.ask(q).text[0], es.t.none, q);
 });
 
 test('a question made only of generic words still searches', () => {
@@ -59,4 +59,28 @@ test('an offer that is too long, or has nothing to compare, asks again', () => {
   assert.ok(long.keep && /6\.000/.test(long.text[0]));
   assert.match(en.fit('Node.js '.repeat(MAX_OFFER)).text[0], /limit is 6,000/);
   assert.equal(es.fit('hola').text[0], es.t.fit_none);
+});
+
+test('the questions recruiters ask most get a direct answer', () => {
+  const said = (a, q) => a.ask(q).text[0];
+  assert.match(said(es, '¿Dónde vives?'), /Zaragoza/);
+  assert.match(said(en, 'Where do you live?'), /Zaragoza/);
+  assert.match(said(es, '¿Cuándo puedes empezar?'), /disponible ya/);
+  assert.match(said(en, 'When can you start?'), /available now/);
+  assert.match(said(es, '¿Cuál es tu email?'), /@gmail\.com/);
+  assert.match(said(en, 'How can I contact you?'), /@gmail\.com/);
+  assert.match(said(es, '¿Qué bases de datos usas?'), /PostgreSQL/);
+});
+
+test('it never inflates Python or certifications', () => {
+  assert.match(es.ask('¿Eres senior en Python?').text[0], /aprendiendo.*[Nn]o es experiencia de producción/);
+  assert.match(es.ask('¿Tienes la certificación de AWS?').text[0], /ninguna certificación/);
+  assert.match(en.ask('Are you AWS certified?').text[0], /no certifications/);
+  assert.deepEqual(en.fit('AWS certified engineer').blocks.at(-1), [en.t.fit_n, 'Certificación / Certification']);
+});
+
+test('technologies that are not a strength today say so', () => {
+  assert.match(es.ask('¿Has usado Java?').foot, /^Java: lo he usado/);
+  assert.match(es.ask('¿Has usado CUDA?').foot, /máster/);
+  assert.equal(es.ask('¿Has usado Datadog?').foot, undefined);
 });

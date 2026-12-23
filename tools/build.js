@@ -55,7 +55,7 @@ ${extra}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>${BOOT}</script>
 <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/nunito-2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${versioned('styles.css')}">`;
 }
 
@@ -128,6 +128,8 @@ function page(lang) {
   const srcset = (type) => [360, 560, 840, 1120].map((w) => `/img/ana-${w}.${type} ${w}w`).join(', ');
   const sizes = '(max-width: 700px) 84vw, (max-width: 1180px) 45vw, 580px';
   const section = (id, title, lead, body) => `<section class="sec" id="${id}" aria-labelledby="h-${id}"><div class="wrap">\n<h2 id="h-${id}">${title}</h2>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}\n${body}\n</div></section>`;
+  /** On paper there are no buttons: the name and addresses are written out. */
+  const printed = `<p class="on-paper"><b>Ana Izaguirre</b> ${LINKS.mail} | linkedin.com/in/ana-izaguirre | github.com/ana-izaguirre</p>`;
   const facts = ['role', 'years', 'stack', 'cos', 'ops', 'av', 'lang', 'grow'];
 
   return `${head(lang, t, t.title, meta(lang, t))}
@@ -147,6 +149,7 @@ function page(lang) {
 </div></div></header>
 
 <main id="main" tabindex="-1">
+${printed}
 <section class="hero" id="top" aria-labelledby="h1"><div class="flies" aria-hidden="true">${flies}</div><div class="wrap">
 <div class="copy">
 <p class="eyebrow">${esc(t.eyebrow)}</p>
@@ -184,6 +187,7 @@ ${section('contact', t.ct_h, '', `<p class="say">${esc(t.ct_p)}</p>
 ${[['top', 'home'], nav[0], nav[1], ['skills', 'chip_skills'], nav[2], nav[3]].map(link).join('')}<button data-open="tldr">${t.tldr}</button><button data-act="theme">${t.theme_t}</button></dialog>
 
 <dialog id="tldr" class="modal" aria-labelledby="tldr-t"><div class="dh"><h2 id="tldr-t">${t.tldr}</h2>${closeButton}</div>
+${printed}
 <dl id="tl">${facts.map((k) => `<dt>${t['t_' + k]}</dt><dd>${esc(t[`t_${k}_v`])}</dd>`).join('')}</dl>
 <div class="row"><a class="btn big" href="${LINKS.cv[lang]}" download>${t.dl}</a>${copy('ghost')}</div>
 <p class="small">${t.dl_fail} <a href="mailto:${LINKS.mail}">${t.fail_mail}</a> ${t.fail_or} ${external(LINKS.in, 'LinkedIn')}.</p></dialog>

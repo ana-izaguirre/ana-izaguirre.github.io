@@ -224,3 +224,17 @@ test.describe('without JavaScript', () => {
     await context.close();
   });
 });
+
+test('on paper: name, addresses and the whole journey, without controls', async ({ page }) => {
+  await visit(page);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('main > .on-paper')).toContainText('ana.izaguirrematamoros@gmail.com');
+  for (const hidden of ['.bar', '.fab', '.flies', '.lights', '#chat']) await expect(page.locator(hidden)).toBeHidden();
+  await expect(page.locator('#p-ai')).toBeVisible();
+  await expect(page.locator('#intel .open')).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+  await page.locator('.bar [data-open=tldr]').click();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#tldr .on-paper')).toContainText('linkedin.com/in/ana-izaguirre');
+  await expect(page.locator('main')).toBeHidden();
+});

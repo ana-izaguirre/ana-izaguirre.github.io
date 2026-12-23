@@ -93,6 +93,10 @@ test('dictates in the page language and explains errors', async ({ page }) => {
   await mic.click();
   await page.evaluate(() => window.rec.onerror({ error: 'audio-capture' }));
   await expect(status).toContainText('otra aplicación');
+  for (const [code, message] of [['language-not-supported', 'en español'], ['no-speech', 'No se oyó'], ['network', 'conexión']]) {
+    await page.evaluate((error) => window.rec.onerror({ error }), code);
+    await expect(status).toContainText(message);
+  }
   await page.keyboard.press('Escape');
   await expect(mic).toHaveAttribute('aria-pressed', 'false');
 });
