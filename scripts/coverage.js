@@ -8,8 +8,7 @@
 // ranges, not lines, and the scripts are dense enough that "lines" would mean
 // little. A function counts as covered when it ran at least once.
 //
-// Writes coverage/summary.json and coverage/badge.json (shields.io endpoint
-// format; the deploy publishes it as /coverage.json). Fails below COVERAGE_MIN.
+// Writes coverage/summary.json. Fails below COVERAGE_MIN.
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { relative } from 'node:path';
@@ -107,10 +106,7 @@ for (const r of rows.sort((a, b) => a.code - b.code)) console.log(`  ${r.script.
 console.log('-'.repeat(64));
 console.log(`  ${'all scripts'.padEnd(32)} code ${pct(total).padStart(6)}   functions ${pct(fnRan / fnTotal).padStart(6)}`);
 
-const shown = Math.floor(total * 1000) / 10;
-const color = shown >= 95 ? 'brightgreen' : shown >= 85 ? 'green' : shown >= 70 ? 'yellow' : 'orange';
 writeFileSync('coverage/summary.json', JSON.stringify({ code: total, functions: fnRan / fnTotal, scripts: rows }, null, 2));
-writeFileSync('coverage/badge.json', JSON.stringify({ schemaVersion: 1, label: 'coverage', message: shown + '%', color }));
 
 if (gaps.length) console.log('\nNot run:\n' + gaps.slice(0, 40).join('\n'));
 

@@ -1,8 +1,11 @@
 name: Quality
 
+# On main it tells whether what Cloudflare has just published is healthy: the
+# deploy does not wait for it.
 on:
   pull_request:
-  workflow_call:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 # It only reads the code; artifacts need nothing more.
@@ -41,13 +44,6 @@ jobs:
       # Fails if it drops below the minimum in scripts/coverage.js.
       - name: Coverage
         run: node scripts/coverage.js
-
-      - name: Keep the coverage badge for the deploy
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-badge
-          path: coverage/badge.json
-          retention-days: 7
 
       - name: Keep the report when something fails
         if: failure()

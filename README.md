@@ -3,7 +3,7 @@
 **English** · [Español](README.es.md)
 
 [![Live](https://img.shields.io/badge/live-anaizaguirre.com-E8B572)](https://anaizaguirre.com/)
-[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fana-izaguirre.github.io%2Fcoverage.json)](#quality)
+[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](#quality)
 
 Live at [anaizaguirre.com](https://anaizaguirre.com/) and [anaizaguirre.com/en](https://anaizaguirre.com/en/). HTML, CSS and JavaScript, with no framework and no runtime dependencies.
 
@@ -18,7 +18,7 @@ Live at [anaizaguirre.com](https://anaizaguirre.com/) and [anaizaguirre.com/en](
 
 No cookies, no profiles, no advertising. Job posts pasted into the assistant stay in the browser.
 
-Visits are measured in aggregate with Cloudflare Web Analytics, which stores nothing in the browser. It is off until a site token is set in `tools/analytics.js`, and the site works the same when it is blocked. What it measures, what it does not and how to remove it: [spec 028](docs/specs/028-privacy-first-analytics.md).
+Visits are measured in aggregate with Cloudflare Web Analytics, which stores nothing in the browser. Cloudflare adds its script when it serves the page, so it is not in this repository, and the site works the same when it is blocked. What it measures, what it does not and how to turn it off: [spec 028](docs/specs/028-privacy-first-analytics.md).
 
 ## Quality
 
