@@ -32,6 +32,7 @@ npm run qa
 python3 -m http.server 8000   # http://localhost:8000 (los módulos no cargan con file://)
 npm run build                 # tras editar js/, styles.css o tools/build.js
 npm run cv                    # vuelve a generar los dos PDF desde tools/cv/
+npm run og                    # vuelve a dibujar las imágenes para compartir desde la portada
 ```
 
 ## Publicar

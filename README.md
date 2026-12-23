@@ -38,6 +38,7 @@ npm run qa
 python3 -m http.server 8000   # http://localhost:8000 (modules do not load from file://)
 npm run build                 # after editing js/, styles.css or tools/build.js
 npm run cv                    # reprint both PDFs from tools/cv/
+npm run og                    # redraw the share images from the cover
 ```
 
 Decisions and specs are in `docs/`.

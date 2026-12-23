@@ -37,6 +37,7 @@ metrics on every project, honest "good fit / bad fit").
 | 26 | Redesign: clean night cover with portrait, a page per language, assistant in a window, lab vs production | **Highest** for recruiters | Medium | L | Done (spec 027) |
 | 27 | Privacy-first analytics: aggregate visits and real speed, no cookies | Medium | Low | S | Built, off until the site token is set (spec 028) |
 | 28 | Professional consistency: one set of facts across both pages, both CVs and the assistant; technical cases | **Highest** for recruiters | Medium (must not invent) | M | Done (spec 029) |
+| 29 | UX: feedback for every action, large text, phones on their side, face first on phones | High | Low | M | Done (spec 030) |
 
 ## Why this order
 
