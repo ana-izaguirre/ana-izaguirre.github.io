@@ -1,0 +1,18 @@
+{
+  // Cloudflare Workers, static assets only: there is no server code.
+  // Workers Builds deploys main and uploads a preview for every other branch.
+  "name": "ana-izaguirre",
+  "compatibility_date": "2026-12-01",
+  // One public address: anaizaguirre.com. workers.dev only serves previews;
+  // left out, a deploy would turn the production copy on again.
+  "routes": [{ "pattern": "anaizaguirre.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./",
+    // What is not in .assetsignore gets published.
+    "not_found_handling": "404-page"
+  },
+  // Required by `wrangler preview`, which builds the preview of each pull request.
+  "previews": {}
+}

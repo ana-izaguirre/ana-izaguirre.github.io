@@ -1,0 +1,22 @@
+# Cloudflare static assets. Later rules add to earlier ones.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), geolocation=(), microphone=(self)
+
+# Addressed by content hash (?v=…, see tools/build.js) or never edited in place.
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/styles.css
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Same address, new content: always revalidate, so a deploy shows at once.
+/Ana-Izaguirre-CV-ES.pdf
+  Cache-Control: public, max-age=0, must-revalidate
+/Ana-Izaguirre-CV-EN.pdf
+  Cache-Control: public, max-age=0, must-revalidate
+/img/*
+  Cache-Control: public, max-age=3600, must-revalidate

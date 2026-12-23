@@ -22,7 +22,7 @@ from fontTools.ttLib import TTFont
 
 PAGE = 'index.html'
 FONTS = [('Fraunces', 'fonts/fraunces.woff2', 'Liberation Serif'),
-         ('Nunito', 'fonts/nunito.woff2', 'Liberation Sans')]
+         ('Nunito', 'fonts/nunito-2.woff2', 'Liberation Sans')]
 
 
 def page_text():

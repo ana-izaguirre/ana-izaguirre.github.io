@@ -8,7 +8,7 @@ import lighthouse from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
 
 const PORT = Number(process.env.PORT ?? 8000);
-const URL = `http://127.0.0.1:${PORT}/index.html`;
+const URLS = ['/', '/en/'].map((path) => `http://127.0.0.1:${PORT}${path}`);
 const RUNS = Number(process.env.LH_RUNS ?? 3);
 
 // Accessibility, best practices and SEO are deterministic, so they must be perfect.
@@ -64,10 +64,10 @@ async function waitForServer(timeoutMs = 30_000) {
 
 const pct = (c) => Math.round(c.score * 100);
 
-async function profile(name, port) {
+async function profile(name, url, port) {
   let best = null;
   for (let i = 0; i < RUNS; i++) {
-    const { lhr } = await lighthouse(URL, { port, output: 'json', logLevel: 'error' }, {
+    const { lhr } = await lighthouse(url, { port, output: 'json', logLevel: 'error' }, {
       extends: 'lighthouse:default',
       settings: PROFILES[name],
     });
@@ -116,10 +116,11 @@ try {
   await waitForServer();
   chrome = await launchChrome();
 
-  for (const name of Object.keys(PROFILES)) {
-    console.log(`\n${name}`);
-    const best = await profile(name, chrome.port);
-    summary[name] = best;
+  for (const [name, url] of Object.keys(PROFILES).flatMap((p) => URLS.map((u) => [p, u]))) {
+    const key = `${name} ${new URL(url).pathname}`;
+    console.log(`\n${key}`);
+    const best = await profile(name, url, chrome.port);
+    summary[key] = best;
 
     for (const [cat, min] of Object.entries(THRESHOLDS[name])) {
       if (best.scores[cat] < min) failures.push(`${name}: ${cat} ${best.scores[cat]} < ${min}`);
@@ -136,7 +137,7 @@ try {
   console.log('\n' + '-'.repeat(60));
   for (const [name, r] of Object.entries(summary)) {
     console.log(
-      `${name.padEnd(8)} ` +
+      `${name.padEnd(13)} ` +
       ['performance', 'accessibility', 'best-practices', 'seo'].map((k) => `${k} ${r.scores[k]}`).join('  ')
     );
   }
