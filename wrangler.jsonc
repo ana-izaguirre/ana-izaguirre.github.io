@@ -7,5 +7,7 @@
     "directory": "./",
     // What is not in .assetsignore gets published.
     "not_found_handling": "404-page"
-  }
+  },
+  // Required by `wrangler preview`, which builds the preview of each pull request.
+  "previews": {}
 }
