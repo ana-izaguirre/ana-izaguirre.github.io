@@ -9,8 +9,8 @@ Live at [anaizaguirre.com](https://anaizaguirre.com/) and [anaizaguirre.com/en](
 
 ## Worth a look
 
-- **An assistant that cannot invent.** It searches the CV inside the browser and quotes it. Paste a job post and it lists what fits, what is being learned and what is missing.
-- **Production and lab, kept apart.** Jobs read as context, decision and result. Personal projects are labelled PoC / Lab.
+- **An assistant that cannot invent.** It searches the CV inside the browser and quotes it. Paste a job post and it sorts the technologies by evidence, without a score.
+- **Work, projects and learning, kept apart.** Jobs read as context, decision and result. Personal and academic projects say what works today, and three of them open into technical cases.
 - **Complete without JavaScript.** All content is in the HTML; scripts only add behaviour, and the assistant loads when first opened.
 - **One content file.** `js/content.js` feeds both languages, the assistant and the structured data.
 
