@@ -24,7 +24,7 @@ Visits are measured in aggregate with Cloudflare Web Analytics, which stores not
 
 - **Playwright:** what visitors do, and layout from 320 to 1440 px.
 - **axe-core:** no violations, in both themes and languages.
-- **Lighthouse:** 100 in every category, mobile and desktop.
+- **Lighthouse:** 100 on desktop. On mobile, 100 in accessibility, best practices and SEO, and 99 in performance on the uncompressed test server.
 - **V8 coverage:** 100% of the page's JavaScript.
 
 ```bash
