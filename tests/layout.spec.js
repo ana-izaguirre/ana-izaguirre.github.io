@@ -45,3 +45,55 @@ test('fits on the smallest phone even before the web fonts arrive', async ({ pag
     expect(out).toEqual([]);
   }
 });
+
+// The reader's own font size, set in the browser: rem and media queries follow it.
+for (const [size, screens] of [[24, [[320, 568], [390, 844], [1280, 720]]], [32, [[320, 568], [390, 844], [1280, 720]]]]) {
+  test(`with the browser text at ${size}px nothing overflows and every dialog opens`, async ({ playwright, baseURL }) => {
+    const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: [`--blink-settings=defaultFontSize=${size}`] });
+    for (const [width, height] of screens) {
+      for (const path of ['/', '/en/']) {
+        const page = await browser.newPage({ viewport: { width, height }, baseURL });
+        await page.goto(path);
+        expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(`${size}px`);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} ${width}`).toBeLessThanOrEqual(width);
+        for (const id of ['chat', 'tldr', 'menu']) {
+          const opener = page.locator(`[data-open=${id}]:visible`).first();
+          if (!(await opener.count())) continue;
+          await opener.click();
+          expect(await page.locator(`#${id}`).evaluate((d) => d.scrollWidth - d.clientWidth), `${path} ${width} ${id}`).toBeLessThanOrEqual(1);
+          await page.keyboard.press('Escape');
+        }
+        await page.close();
+      }
+    }
+    await browser.close();
+  });
+}
+
+test('a phone on its side keeps the face, the page and the conversation in view', async ({ page }) => {
+  for (const [width, height] of [[568, 320], [667, 375], [740, 360], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const seen = await page.evaluate(() => {
+      const h = (s) => document.querySelector(s).getBoundingClientRect();
+      return { bars: (h('.bar').height + h('.dock').height) / innerHeight, face: h('.portrait img').top + h('.portrait img').height / 2 };
+    });
+    expect(seen.bars, `${width}`).toBeLessThan(0.32);
+    expect(seen.face, `${width}`).toBeLessThan(height);
+    await page.locator('.fab').click();
+    await expect(page.locator('.sug')).toBeVisible();
+    expect((await page.locator('#log').boundingBox()).height, `${width}`).toBeGreaterThan(120);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('on small phones the face and the way to contact fit on the first screen', async ({ page }) => {
+  for (const [width, height, path] of [[360, 640, '/'], [360, 740, '/'], [390, 844, '/en/']]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(path);
+    const dock = (await page.locator('.dock').boundingBox()).y;
+    const [face, action] = [await page.locator('.portrait img').boundingBox(), await page.locator('.cta .big').boundingBox()];
+    expect(face.y + face.height, `${width}x${height}`).toBeLessThan(dock);
+    expect(action.y + action.height, `${width}x${height}`).toBeLessThanOrEqual(dock);
+  }
+});

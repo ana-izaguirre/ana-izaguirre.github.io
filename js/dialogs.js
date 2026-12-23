@@ -3,7 +3,7 @@
 // wide one you can read the page while you ask.
 import { $, $$ } from './dom.js';
 
-const WIDE = '(min-width: 701px)';
+const ROOMY = '(min-width: 43.76em) and (min-height: 30.01em)'; // as in styles.css
 
 function outside(event, dialog) {
   const box = dialog.getBoundingClientRect();
@@ -16,7 +16,7 @@ async function open(id) {
   if (id === 'chat') {
     // Loaded on first use: most visits never need the assistant's code.
     const { startChat } = await import('./chat.js');
-    if (matchMedia(WIDE).matches) dialog.show(); else dialog.showModal();
+    if (matchMedia(ROOMY).matches) dialog.show(); else dialog.showModal();
     startChat();
   } else dialog.showModal();
 }

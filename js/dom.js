@@ -23,9 +23,17 @@ export function icon(d) {
   return svg;
 }
 
-/** Tell screen readers. Clearing first makes a repeated message speak again. */
-export function announce(text) {
-  const live = $('#live');
-  live.textContent = '';
-  setTimeout(() => { live.textContent = text; }, 60);
+/**
+ * One short message, seen and spoken. Emptying it first makes a repeated message
+ * speak again. A modal dialog hides everything outside it, so the message goes in.
+ */
+export function toast(text) {
+  const box = $('#toast');
+  ($('dialog:modal') ?? document.body).append(box);
+  box.textContent = '';
+  clearTimeout(box.timer);
+  box.timer = setTimeout(() => {
+    box.textContent = text;
+    box.timer = setTimeout(() => { box.textContent = ''; }, 4000);
+  }, 60);
 }

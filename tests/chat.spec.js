@@ -34,6 +34,7 @@ test('answers from the CV, filters, clears and closes', async ({ page }) => {
 
   const before = await page.locator('.msg').count();
   await ask(page, '   ');
+  await expect(page.locator('#mic-status')).toHaveText('Escribe una pregunta primero.');
   await page.locator('#q').fill('una');
   await page.keyboard.press('Shift+Enter');
   await expect(page.locator('#q')).toHaveValue('una\n');
