@@ -14,7 +14,8 @@
     "test:unit": "NODE_V8_COVERAGE=coverage/node node --test tests/unit/*.test.js",
     "build": "node tools/build.js",
     "build:check": "node tools/build.js --check",
-    "cv": "node tools/cv.js"
+    "cv": "node tools/cv.js",
+    "og": "node tools/og.js"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
