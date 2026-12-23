@@ -9,9 +9,12 @@
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "lighthouse": "node scripts/lighthouse.js",
-    "qa": "npm run test:unit && npm run test && npm run coverage && npm run lighthouse",
+    "qa": "npm run build:check && npm run test:unit && npm run test && npm run coverage && npm run lighthouse",
     "coverage": "node scripts/coverage.js",
-    "test:unit": "NODE_V8_COVERAGE=coverage/node node --test tests/unit/*.test.js"
+    "test:unit": "NODE_V8_COVERAGE=coverage/node node --test tests/unit/*.test.js",
+    "build": "node tools/build.js",
+    "build:check": "node tools/build.js --check",
+    "cv": "node tools/cv.js"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
