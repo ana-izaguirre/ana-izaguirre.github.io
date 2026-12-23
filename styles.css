@@ -121,7 +121,7 @@ body:has(#chat[open]) .fab,body:has(#chat[open]) .up{visibility:hidden}
 .modal{padding:14px 16px 18px;margin:auto auto 12px}#tl{gap:4px 14px;font-size:.98rem;line-height:1.45;margin:4px 0 8px}.modal .row{position:sticky;bottom:-18px;margin:0 -16px;padding:10px 16px;background:var(--bg2);border-top:1px solid var(--line);flex-wrap:nowrap;gap:8px}.modal .btn{flex:1;padding-inline:.5rem}.say{font-size:1.12rem}
 #chat{inset:auto 0 0 0;width:100%;max-width:none;height:calc(100dvh - 40px);max-height:none;border-radius:20px 20px 0 0;border-width:1px 0 0}}
 /* motion only when wanted: system setting and the footer switch */
-@media(max-width:350px){.dock a{font-size:.72rem}.brand.brand{font-size:1.1rem}}
+@media(max-width:350px){.tabs button{font-size:.8rem;padding:0 .1rem}.bar .wrap{padding:0 10px}.dock a{font-size:.72rem}.brand.brand{font-size:1.1rem}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}html:not([data-lights=off]) .flies i{animation:drift var(--d) ease-in-out infinite alternate,twinkle var(--w) ease-in-out infinite alternate}}
 @keyframes drift{to{transform:translate(var(--x),var(--y))}}@keyframes twinkle{from{opacity:.25}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}

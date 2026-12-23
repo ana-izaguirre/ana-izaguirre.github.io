@@ -35,3 +35,13 @@ test('the cover does not move while it loads', async ({ page }) => {
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.shift)).toBeLessThan(0.001);
 });
+
+test('fits on the smallest phone even before the web fonts arrive', async ({ page }) => {
+  await page.route('**/*.woff2', (route) => route.abort());
+  for (const [width, path] of [[320, '/'], [320, '/en/'], [360, '/'], [360, '/en/']]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto(path);
+    const out = await page.$$eval('.bar *, .dock *, .tabs button, h1 span', (nodes) => nodes.filter((n) => n.getBoundingClientRect().right > innerWidth).map((n) => n.outerHTML.slice(0, 60)));
+    expect(out).toEqual([]);
+  }
+});
