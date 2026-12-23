@@ -41,7 +41,7 @@ const FLIES = [[54, 24], [58, 46], [61, 13], [56, 70], [66, 20], [88, 15], [92, 
 const flies = FLIES.map(([x, y], i) => `<i${i % 4 === 1 ? ' class="tail"' : ''} style="left:${x}%;top:${y}%;--x:${(i % 2 ? -1 : 1) * (26 + i * 2)}px;--y:${-28 - i * 2}px;--d:${9 + (i % 5) * 2}s;--w:${3 + (i % 4)}s;--s:${(0.6 + (i % 3) * 0.35).toFixed(2)}"></i>`).join('');
 
 /** Runs before the first paint: theme, lights and the old ?lang=en links. */
-const BOOT = `(function(d){d.className='js';function g(k){try{return localStorage.getItem(k)}catch(e){}}if(g('theme')==='light')d.dataset.theme='light';if(g('lights')==='off')d.dataset.lights='off';if(d.lang==='es'&&/[?&]lang=en/.test(location.search))location.replace('/en/'+location.hash)})(document.documentElement)`;
+const BOOT = `(function(d){d.className='js';function g(k){try{return localStorage.getItem(k)}catch(e){}}var t=g('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(t==='light'){d.dataset.theme='light';document.querySelector('meta[name=theme-color]').content='#F5F2FB'}if(g('lights')==='off')d.dataset.lights='off';if(d.lang==='es'&&/[?&]lang=en/.test(location.search))location.replace('/en/'+location.hash)})(document.documentElement)`;
 
 const MODULES = readdirSync(new URL('../js/', import.meta.url)).filter((f) => f.endsWith('.js')).sort();
 const importMap = JSON.stringify({ imports: Object.fromEntries(MODULES.map((f) => [`/js/${f}`, versioned(`js/${f}`)])) });
@@ -109,11 +109,13 @@ function caseStudy(c, lang, t) {
 }
 
 function project(p, lang, t) {
+  const study = CASES.find((c) => c.project === p.id);
   const c = p[lang];
   const pair = (k, v) => `<dt>${t[k]}</dt><dd>${esc(v)}</dd>`;
   return `<article class="card" id="${p.id}"><header><h3>${p.id}</h3><span class="lab">${t[p.kind ?? 'lab']}</span></header>
-<dl>${pair('problem', c.p)}${pair('dec', c.d)}${pair('learn', c.l)}${pair('status', c.st)}</dl><p class="small">${esc(c.ev)}</p>${tags(p.tags)}
-<p class="links2">${external(p.repo, `${ICON.github}${t.repo}<span class="sr"> ${p.id}</span>`)}${p.demo ? external(p.demo, `${t.demo}<span class="sr"> ${p.id}</span>`) : ''}</p></article>`;
+<p class="state${/^(Completo|Complete)/.test(c.st) ? ' done' : ''}"><span class="sr">${t.status}: </span>${esc(c.st)}</p>
+<dl>${pair('problem', c.p)}${pair('dec', c.d)}${pair('learn', c.l)}</dl><p class="small">${esc(c.ev)}</p>${tags(p.tags)}
+<p class="links2">${study ? `<a href="#${study.id}">${t.case_link}<span class="sr"> ${p.id}</span></a>` : ''}${external(p.repo, `${ICON.github}${t.repo}<span class="sr"> ${p.id}</span>`)}${p.demo ? external(p.demo, `${t.demo}<span class="sr"> ${p.id}</span>`) : ''}</p></article>`;
 }
 
 function skills(t) {
@@ -131,12 +133,14 @@ function page(lang) {
   const t = UI[lang];
   const other = lang === 'es' ? 'en' : 'es';
   const copy = (cls) => `<button class="btn ${cls}" data-act="copy" data-mail="${LINKS.mail}" data-done="${t.copied}" data-fail="${t.copy_fail}" data-label="${t.copy}">${ICON.mail}<span>${t.copy}</span></button>`;
+  const cvLink = (cls, body, label = '') => `<a class="btn ${cls}" href="${LINKS.cv[lang]}" download${label && ` aria-label="${label}" data-tip="${label}"`} data-busy="${t.dl_busy}" data-done="${t.dl_done}" data-fail="${t.dl_err}">${body}</a>`;
+  const themeData = `data-act="theme" data-dark="${t.theme_dark}" data-light="${t.theme_light}"`;
   const bolt = `${ICON.bolt}<span>${t.tldr}</span>`;
   const closeButton = `<button class="ico" data-close aria-label="${t.close}">${ICON.close}</button>`;
   const nav = [['exp', 'nav_exp'], ['proj', 'nav_proj'], ['about', 'nav_about'], ['contact', 'nav_contact']];
   const link = ([id, key]) => `<a href="#${id}">${t[key]}</a>`;
   const srcset = (type) => [360, 560, 840, 1120].map((w) => `/img/ana-${w}.${type} ${w}w`).join(', ');
-  const sizes = '(max-width: 700px) 84vw, (max-width: 1180px) 45vw, 580px';
+  const sizes = '(max-width: 43.75em) clamp(150px, 27svh, 230px), (max-width: 1180px) 45vw, 580px';
   const section = (id, title, lead, body) => `<section class="sec" id="${id}" aria-labelledby="h-${id}"><div class="wrap">\n<h2 id="h-${id}">${title}</h2>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}\n${body}\n</div></section>`;
   /** On paper there are no buttons: the name and addresses are written out. */
   const printed = `<p class="on-paper"><b>Ana Izaguirre</b> ${LINKS.mail} | linkedin.com/in/ana-izaguirre | github.com/ana-izaguirre</p>`;
@@ -151,11 +155,11 @@ function page(lang) {
 <a class="brand" href="#top">Ana Izaguirre</a>
 <nav class="links" aria-label="${t.nav_main}">${nav.map(link).join('')}</nav>
 <div class="tools">
-<button class="ico desk" data-act="theme" aria-label="${t.theme}">${ICON.sun}</button>
+<button class="ico desk" ${themeData} aria-label="${t.theme}" data-tip="${t.theme}">${ICON.sun}</button>
 <a class="ico txt" data-lang href="${PATH[other]}" hreflang="${other}" aria-label="${t.lang}"><span class="l1">${other.toUpperCase()}</span><span class="l2"><b${lang === 'es' ? ' class="on"' : ''}>ES</b> / <b${lang === 'en' ? ' class="on"' : ''}>EN</b></span></a>
-<a class="btn cv" href="${LINKS.cv[lang]}" download aria-label="${t.cv_label}">CV${ICON.file}</a>
+${cvLink('cv', `CV${ICON.file}`, t.cv_label)}
 <button class="pill desk" data-open="tldr">${bolt}</button>
-<button class="ico mob" data-open="menu" aria-label="${t.menu}">${ICON.menu}</button>
+<button class="ico mob" data-open="menu" aria-label="${t.menu}" data-tip="${t.menu}">${ICON.menu}</button>
 </div></div></header>
 
 <main id="main" tabindex="-1">
@@ -165,7 +169,7 @@ ${printed}
 <p class="eyebrow">${esc(t.eyebrow)}</p>
 <h1 id="h1"><span class="u">${t.h1a}</span> <span>${t.h1b}</span> <span>${t.h1c}</span></h1>
 <p class="sub">${esc(t.sub)}</p>
-<ul class="avail"><li>${ICON.pin}<span>${t.av_place}</span></li><li><i aria-hidden="true"></i><span>${t.av_now}</span></li><li class="mob"><button data-open="tldr">${bolt}</button></li></ul>
+<ul class="avail"><li>${ICON.pin}<span>${t.av_place}</span></li><li>${ICON.check}<span>${t.av_auth}</span></li><li><i aria-hidden="true"></i><span>${t.av_now}</span></li><li class="mob"><button data-open="tldr">${bolt}</button></li></ul>
 <div class="cta"><a class="btn big" href="#contact">${t.talk}${ICON.right}</a><a class="textlink" href="#proj">${t.see_proj}${ICON.down}</a></div>
 <div class="signs">${['Honduras', 'Zaragoza'].map((place, i) => `<button class="sign s${i + 1}" aria-expanded="false" aria-controls="tip">${place}${ICON.heart}</button>`).join('')}
 <div id="tip" hidden><p>${esc(t.sign_tip)}</p>${external(LINKS.in, t.sign_link)}</div></div>
@@ -183,6 +187,8 @@ ${section('skills', t.sk_h, t.sk_p, skills(t))}
 
 ${section('about', t.ab_h, '', `<p class="say">${esc(t.ab_p)}</p>
 <ul class="facts">${t.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+<h3 class="cases">${t.team_h}</h3>
+<dl class="cdr team">${t.team.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
 <p class="gap">${esc(t.ab_gap)} <a href="#proj">${t.ab_gap_l}</a></p>`)}
 
 ${section('contact', t.ct_h, '', `<p class="say">${esc(t.ct_p)}</p>
@@ -190,21 +196,21 @@ ${section('contact', t.ct_h, '', `<p class="say">${esc(t.ct_p)}</p>
 <div class="row">${copy('big')}${external(LINKS.in, `${ICON.linkedin}LinkedIn`, 'btn ghost')}${external(LINKS.gh, `${ICON.github}GitHub`, 'btn ghost')}</div>`)}
 </main>
 
-<footer><div class="wrap"><span>© 2026 Ana Izaguirre. ${t.foot}${TOKEN && ` ${t.analytics} ${external(PRIVACY, t.analytics_a)}.`}</span><a class="up" href="#top" hidden aria-label="${t.up}">${ICON.up}</a></div></footer>
+<footer><div class="wrap"><span>© 2026 Ana Izaguirre. ${t.foot}${TOKEN && ` ${t.analytics} ${external(PRIVACY, t.analytics_a)}.`}</span><a class="up" href="#top" hidden aria-label="${t.up}" data-tip="${t.up}">${ICON.up}</a></div></footer>
 <nav class="dock mob" aria-label="${t.nav_quick}">${[['top', 'home', 'home'], ['exp', 'exp', 'chip_exp'], ['proj', 'proj', 'nav_proj'], ['skills', 'skills', 'chip_skills'], ['contact', 'mail', 'nav_contact']].map(([id, icon, key]) => `<a href="#${id}">${ICON[icon]}<span>${t[key]}</span></a>`).join('')}</nav>
 <button class="fab" data-open="chat" aria-haspopup="dialog">${ICON.chat}<span>${t.c_open}</span></button>
-<p class="sr" id="live" aria-live="polite"></p>
+<p id="toast" role="status"></p>
 
 <dialog id="menu" class="drawer" aria-labelledby="menu-t"><div class="dh"><h2 id="menu-t">${t.menu_t}</h2>${closeButton}</div>
-${[['top', 'home'], nav[0], nav[1], ['skills', 'chip_skills'], nav[2], nav[3]].map(link).join('')}<button data-open="tldr">${t.tldr}</button><button data-act="theme">${t.theme_t}</button></dialog>
+${[['top', 'home'], nav[0], nav[1], ['skills', 'chip_skills'], nav[2], nav[3]].map(link).join('')}<button data-open="tldr">${t.tldr}</button><button ${themeData}>${t.theme_t}</button></dialog>
 
 <dialog id="tldr" class="modal" aria-labelledby="tldr-t"><div class="dh"><h2 id="tldr-t">${t.tldr}</h2>${closeButton}</div>
 ${printed}
 <dl id="tl">${facts.map((k) => `<dt>${t['t_' + k]}</dt><dd>${esc(t[`t_${k}_v`])}</dd>`).join('')}</dl>
-<div class="row"><a class="btn big" href="${LINKS.cv[lang]}" download>${t.dl}</a>${copy('ghost')}</div>
+<div class="row">${cvLink('big', t.dl)}${copy('ghost')}</div>
 <p class="small">${t.dl_fail} <a href="mailto:${LINKS.mail}">${t.fail_mail}</a> ${t.fail_or} ${external(LINKS.in, 'LinkedIn')}.</p></dialog>
 
-<dialog id="chat" aria-labelledby="chat-t"><div class="dh"><h2 id="chat-t">${t.c_t}</h2><button class="ico" data-act="clear" aria-label="${t.c_clear}">${ICON.bin}</button>${closeButton}</div>
+<dialog id="chat" aria-labelledby="chat-t"><div class="dh"><h2 id="chat-t">${t.c_t}</h2><button class="ico" data-act="clear" aria-label="${t.c_clear}" data-tip="${t.c_clear}">${ICON.bin}</button>${closeButton}</div>
 <p class="note">${esc(t.c_note)}</p>
 <div class="filters" role="group" aria-label="${t.c_filters}">${['all', 'exp', 'proj', 'skills'].map((k, i) => `<button type="button" data-filter="${k}" aria-pressed="${i === 0}">${t['f_' + k]}</button>`).join('')}</div>
 <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="${t.c_log}"></div>

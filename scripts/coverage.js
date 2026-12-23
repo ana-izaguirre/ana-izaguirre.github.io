@@ -25,9 +25,11 @@ if (!existsSync(RAW)) {
   process.exit(1);
 }
 
-/** Browser entries carry their source; Node's do not, so it is read from disk. */
+/** Node's entries never carry their source, and the browser's lose it if the script was already discarded: then it is read from disk. */
 function* entries() {
-  for (const file of readdirSync(RAW)) yield* JSON.parse(readFileSync(`${RAW}/${file}`, 'utf8'));
+  for (const file of readdirSync(RAW)) {
+    for (const e of JSON.parse(readFileSync(`${RAW}/${file}`, 'utf8'))) yield { ...e, source: e.source ?? readFileSync(`.${sitePath(e.url)}`, 'utf8') };
+  }
   if (!existsSync(NODE)) return;
   for (const file of readdirSync(NODE)) {
     for (const r of JSON.parse(readFileSync(`${NODE}/${file}`, 'utf8')).result) {

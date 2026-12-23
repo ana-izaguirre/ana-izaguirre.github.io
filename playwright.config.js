@@ -23,7 +23,7 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], launchOptions: { executablePath: process.env.CHROME_PATH || undefined }, viewport: { width: 1280, height: 900 } } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], colorScheme: 'dark', launchOptions: { executablePath: process.env.CHROME_PATH || undefined }, viewport: { width: 1280, height: 900 } } },
   ],
 
   webServer: {

@@ -68,6 +68,73 @@ test('theme and lights change, and are remembered', async ({ page }) => {
   await expect(page.locator('.flies')).toHaveCSS('opacity', '1');
 });
 
+test('without a choice of theme, the system decides', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await visit(page);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#F5F2FB');
+  await page.locator('.bar [data-act=theme]').click();
+  await expect(page.locator('#toast')).toHaveText('Tema oscuro');
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light'); // the choice wins
+});
+
+for (const [path, file, done] of [['/', 'Ana-Izaguirre-CV-ES.pdf', 'CV descargado en español.'], ['/en/', 'Ana-Izaguirre-CV-EN.pdf', 'English CV downloaded.']]) {
+  test(`${file}: one download per press, and says so once it has arrived`, async ({ page }) => {
+    let requests = 0;
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route('**/*.pdf', async (route) => { requests += 1; await held; await route.continue(); });
+    await visit(page, path);
+    const link = page.locator('.bar a[download]');
+    const arrived = page.waitForEvent('download');
+    await link.click();
+    await link.click();
+    await expect(page.locator('#toast')).toHaveText(/…$/); // not announced yet
+    release();
+    expect((await arrived).suggestedFilename()).toBe(file);
+    await expect(page.locator('#toast')).toHaveText(done);
+    expect(requests).toBe(1);
+    await expect(page.locator('#toast')).toBeEmpty();
+  });
+}
+
+test('a CV that does not arrive is not announced as downloaded', async ({ page }) => {
+  await page.route('**/*.pdf', (route) => route.fulfill({ status: 503 }));
+  await visit(page);
+  await page.locator('.bar a[download]').click();
+  await expect(page.locator('#toast')).toContainText('No se pudo descargar');
+  await expect(page.locator('.bar a[download]')).not.toHaveAttribute('aria-busy');
+});
+
+test('a click with a modifier key is left to the browser', async ({ page }) => {
+  await visit(page);
+  const taken = await page.locator('.bar a[download]').evaluate((link) => ['metaKey', 'ctrlKey', 'shiftKey'].map((key) => {
+    const event = new MouseEvent('click', { [key]: true, cancelable: true });
+    let prevented;
+    link.addEventListener('click', (e) => { prevented = e.defaultPrevented; e.preventDefault(); }, { once: true });
+    link.dispatchEvent(event);
+    return prevented;
+  }));
+  expect(taken).toEqual([false, false, false]);
+});
+
+test('icon-only buttons show their name on keyboard focus', async ({ page }) => {
+  await visit(page);
+  const theme = page.locator('.bar [data-act=theme]');
+  const tip = () => theme.evaluate((b) => getComputedStyle(b, '::after').visibility);
+  expect(await tip()).toBe('hidden');
+  await page.keyboard.press('Tab');
+  while (!(await theme.evaluate((b) => b === document.activeElement))) await page.keyboard.press('Tab');
+  await expect.poll(tip).toBe('visible');
+});
+
+test('a project leads to its technical case', async ({ page }) => {
+  await visit(page);
+  await page.locator('.links2 a[href="#case-mcp"]').click();
+  await expect(page.locator('#case-mcp')).toHaveAttribute('open', '');
+});
+
 test('works when storage is blocked', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }));
   await visit(page);
@@ -129,13 +196,13 @@ test('copies the email and says so', async ({ page }) => {
   await visit(page);
   const button = page.locator('#contact [data-act=copy]');
   await button.click();
-  await expect(button).toHaveText('¡Copiado!');
-  await expect(page.locator('#live')).toHaveText('¡Copiado!');
+  await expect(button).toHaveText('¡Email copiado!');
+  await expect(page.locator('#toast')).toHaveText('¡Email copiado!');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('ana.izaguirrematamoros@gmail.com');
   await expect(button).toHaveText('Copiar email');
 });
 
-for (const [how, expected] of [['true', '¡Copiado!'], ['false', 'ana.izaguirrematamoros@gmail.com'], ['throw', 'ana.izaguirrematamoros@gmail.com']]) {
+for (const [how, expected] of [['true', '¡Email copiado!'], ['false', 'ana.izaguirrematamoros@gmail.com'], ['throw', 'ana.izaguirrematamoros@gmail.com']]) {
   test(`without the async clipboard, execCommand ${how} shows ${expected}`, async ({ page }) => {
     await page.addInitScript((mode) => {
       Object.defineProperty(navigator, 'clipboard', { value: undefined });

@@ -122,5 +122,6 @@ npm run coverage                         # after npm test
 CHROME_PATH=… LH_RUNS=3 npm run lighthouse
 npm run build                            # after editing js/, styles.css or tools/build.js
 npm run cv                               # reprint both PDFs
+npm run og                               # redraw og-es.png and og-en.png after changing the cover
 python3 tools/font-fallback.py           # recompute the fallback-font metrics
 ```

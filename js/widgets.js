@@ -1,6 +1,6 @@
-// The small interactive pieces: copy email, skill tabs, signposts and the
-// title that greets when the tab goes to the background.
-import { $, $$, announce, el } from './dom.js';
+// The small interactive pieces: copy email, download the CV, skill tabs,
+// signposts and the title that greets when the tab goes to the background.
+import { $, $$, el, toast } from './dom.js';
 
 /** Fallback for browsers or frames where the async clipboard is not allowed. */
 function copyWithSelection(text, near) {
@@ -21,9 +21,32 @@ async function copyEmail(button) {
   try { await navigator.clipboard.writeText(mail); } catch { copied = copyWithSelection(mail, button); }
   const text = $('span', button);
   text.textContent = copied ? done : mail; // not copied: at least leave it in sight
-  announce(copied ? done : fail);
+  toast(copied ? done : fail);
   clearTimeout(button.timer);
   button.timer = setTimeout(() => { text.textContent = label; }, 2200);
+}
+
+/**
+ * Fetches the file before saying it arrived: a plain link cannot tell. Without
+ * this script, or with a modified click, the link downloads by itself.
+ */
+async function downloadCv(event) {
+  const link = event.currentTarget;
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  if (link.ariaBusy === 'true') return; // one download per press
+  link.ariaBusy = 'true';
+  const { busy, done, fail } = link.dataset;
+  toast(busy);
+  try {
+    const response = await fetch(link.href);
+    if (!response.ok) throw new Error(String(response.status));
+    const url = URL.createObjectURL(await response.blob());
+    el('a', { href: url, download: link.pathname.slice(1) }).click();
+    setTimeout(URL.revokeObjectURL, 60_000, url);
+    toast(done);
+  } catch { toast(fail); }
+  link.ariaBusy = null;
 }
 
 function initTabs() {
@@ -73,6 +96,7 @@ function initTitle() {
 
 export function initWidgets() {
   for (const button of $$('[data-act=copy]')) button.addEventListener('click', () => copyEmail(button));
+  for (const link of $$('a[download]')) link.addEventListener('click', downloadCv);
   initTabs();
   initSigns();
   initTitle();

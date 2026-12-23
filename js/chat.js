@@ -99,7 +99,8 @@ function resize() {
 $('form', dialog).addEventListener('submit', (event) => {
   event.preventDefault();
   const text = field.value.trim();
-  if (!text) return;
+  if (!text) { status(t.q_empty); field.focus(); return; }
+  status('');
   field.value = '';
   resize();
   mine(text);

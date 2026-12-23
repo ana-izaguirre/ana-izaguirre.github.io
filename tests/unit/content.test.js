@@ -41,3 +41,15 @@ test('pages and CVs agree on who she is and how she can work', () => {
     ['tools/cv/en.html', /Backend &amp; AI/, /authorized to work in Spain/, /B2\+/, /on site in Zaragoza, hybrid or remote/],
   ]) for (const fact of facts) assert.match(readFileSync(file, 'utf8'), fact, file);
 });
+
+test('hybrid or remote is never said without on site', () => {
+  for (const file of ['index.html', 'en/index.html', 'js/content.js', 'tools/cv/es.html', 'tools/cv/en.html']) {
+    const text = readFileSync(file, 'utf8');
+    const found = [...text.matchAll(/h[ií]brido|hybrid/gi)];
+    assert.ok(found.length > 0, file);
+    for (const { index } of found) {
+      const before = text.slice(Math.max(0, index - 60), index);
+      assert.match(before, /presencial|on site/i, `${file}: …${before}${text.slice(index, index + 20)}`);
+    }
+  }
+});
