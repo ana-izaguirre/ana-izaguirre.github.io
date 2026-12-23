@@ -11,6 +11,12 @@ En línea: [anaizaguirre.com](https://anaizaguirre.com/) y [anaizaguirre.com/en]
 - **Completa sin JavaScript.** Todo el contenido está en el HTML; el asistente se carga al abrirlo.
 - **Un solo archivo de contenido.** `js/content.js` alimenta los dos idiomas, el asistente y los datos estructurados.
 
+## Privacidad
+
+Sin cookies, sin perfiles y sin publicidad. Las vacantes que se pegan en el asistente no salen del navegador.
+
+Las visitas se miden de forma agregada con Cloudflare Web Analytics, que no guarda nada en el navegador. Está desactivado hasta poner el token del sitio en `tools/analytics.js`, y la web funciona igual si se bloquea. Qué mide, qué no y cómo quitarlo: [spec 028](docs/specs/028-privacy-first-analytics.md) (en inglés).
+
 ## Calidad
 
 Playwright, axe-core sin errores, Lighthouse 100 en móvil y escritorio, y cobertura del 100 % del JavaScript.
@@ -30,4 +36,7 @@ npm run cv                    # vuelve a generar los dos PDF desde tools/cv/
 
 ## Publicar
 
-Cloudflare Workers sirve el repositorio como archivos estáticos (`wrangler.jsonc`), sin lo que indica `.assetsignore`. No necesita comando de build. Al subir a `main` se publica; las demás ramas generan una vista previa.
+La web en producción es [anaizaguirre.com](https://anaizaguirre.com/), en Cloudflare Workers. Sirve este repositorio como archivos estáticos (`wrangler.jsonc`), sin lo que indica `.assetsignore`, y no necesita comando de build.
+
+- **Fusionar en `main` publica.** Cloudflare no espera a las pruebas, así que solo se fusiona con el pull request en verde.
+- **Las demás ramas generan una vista previa** en `workers.dev`, enlazada desde su pull request.

@@ -23,8 +23,9 @@ reviewer reading the source is a bug.
 4. **Both languages, both themes.** Every visible string exists in Spanish
    and English, and every surface works in light and dark.
 5. **No frameworks, no runtime dependencies, no external requests from our
-   code.** `package.json` holds test tooling only. Cloudflare may inject its
-   cookieless analytics beacon; nothing else.
+   code.** `package.json` holds test tooling only. The one exception is
+   Cloudflare Web Analytics, set in `tools/analytics.js` and off without a
+   token (D3, spec 028).
 6. **The page stands on its own.** All content is in the HTML; scripts only add
    behaviour. Nothing may shift when they arrive; `tests/layout.spec.js`
    guards this.

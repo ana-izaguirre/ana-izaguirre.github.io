@@ -1,14 +1,16 @@
 // What a visitor can do on the page, in both languages.
 import { test, expect } from './fixtures.js';
+import { TOKEN } from '../tools/analytics.js';
 
 const ready = (page) => page.waitForFunction(() => document.querySelector('.links [aria-current], .dock [aria-current]'));
 async function visit(page, path = '/') { await page.goto(path); await ready(page); }
 
-test('has no errors, no external requests and one h1', async ({ page }) => {
+test('has no errors, one h1 and no external requests but analytics, if on', async ({ page }) => {
   const problems = [];
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
-  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) problems.push(r.url()); });
+  const outside = new Set();
+  page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) outside.add(new URL(r.url()).host); });
   for (const path of ['/', '/en/']) {
     await visit(page, path);
     await page.locator('.fab').click();
@@ -16,6 +18,7 @@ test('has no errors, no external requests and one h1', async ({ page }) => {
     await expect(page.locator('h1')).toHaveCount(1);
   }
   expect(problems).toEqual([]);
+  expect([...outside]).toEqual(TOKEN ? ['static.cloudflareinsights.com'] : []);
 });
 
 test('each language has its own page, and they point at each other', async ({ page }) => {

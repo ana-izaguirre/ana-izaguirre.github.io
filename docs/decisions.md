@@ -28,12 +28,22 @@ was decided, why, and what would change the decision.
   performance is 100.
 - **Guarded by** `tests/first-paint.spec.js`.
 
-## D3. No runtime dependencies, no external requests
+## D3. No runtime dependencies, one external script
 
-- **Decision.** No framework, CDN, analytics or web-font service.
+- **Decision.** No framework, CDN or web-font service. One exception since
+  December 2026: Cloudflare Web Analytics, off until a site token is set.
 - **Why.** It is part of the claim the page makes about its author, and it is
   what keeps the page this fast. Tooling (Playwright, axe, Lighthouse) is
   dev-only.
+- **Why the exception.** Without numbers there is no telling whether anyone
+  reaches the page, or how fast it is for them. This service stores nothing in
+  the browser and does not profile visitors, and Cloudflare already serves the
+  site, so no new company sees the traffic.
+- **Limits.** Added by the page generator, not by `js/`. No custom events, no
+  second analytics service. If it is blocked or down, nothing changes.
+- **Cost accepted.** A script Cloudflare can update runs on the page, and it
+  cannot be pinned with `integrity`. Details and rollback: spec 028.
+- **Revisit if** it starts using cookies or storage, or slows the page down.
 
 ## D4. The CV document is a data source, not a screen
 
@@ -73,6 +83,8 @@ was decided, why, and what would change the decision.
   ship. Until then the unit tests and the 100% coverage gate carry that load.
 
 ## D8. Deploy in two jobs
+
+> About the GitHub Pages copy only. Production is D15.
 
 - **Decision.** One job builds and uploads the Pages artifact; a separate job
   publishes it.
@@ -139,3 +151,14 @@ was decided, why, and what would change the decision.
 - **Decision.** Only the cover's lights move by themselves. "Lights off" hides
   them; `prefers-reduced-motion` stops them.
 - **Why.** WCAG 2.2.2 asks for a way to stop motion longer than five seconds.
+
+## D15. Production is Cloudflare Workers
+
+- **Decision.** `anaizaguirre.com` is a custom domain of the Cloudflare Worker
+  `ana-izaguirre`, which publishes on every push to `main`.
+- **Evidence.** The domain answers 404 to `/AGENTS.md`, as `.assetsignore` asks;
+  `ana-izaguirre.github.io` serves that file.
+- **Still open.** `.github/workflows/deploy.yml` keeps publishing a copy to
+  GitHub Pages, and the coverage badge reads its number from there. The tests
+  gate that copy, not production. Each page's canonical address points at
+  `anaizaguirre.com`. Retiring the copy is a separate change.

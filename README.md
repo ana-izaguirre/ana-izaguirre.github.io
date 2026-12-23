@@ -2,7 +2,7 @@
 
 **English** · [Español](README.es.md)
 
-[![Deploy](https://github.com/ana-izaguirre/ana-izaguirre.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/ana-izaguirre/ana-izaguirre.github.io/actions/workflows/deploy.yml)
+[![Live](https://img.shields.io/badge/live-anaizaguirre.com-E8B572)](https://anaizaguirre.com/)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fana-izaguirre.github.io%2Fcoverage.json)](#quality)
 
 Live at [anaizaguirre.com](https://anaizaguirre.com/) and [anaizaguirre.com/en](https://anaizaguirre.com/en/). HTML, CSS and JavaScript, with no framework and no runtime dependencies.
@@ -13,6 +13,12 @@ Live at [anaizaguirre.com](https://anaizaguirre.com/) and [anaizaguirre.com/en](
 - **Production and lab, kept apart.** Jobs read as context, decision and result. Personal projects are labelled PoC / Lab.
 - **Complete without JavaScript.** All content is in the HTML; scripts only add behaviour, and the assistant loads when first opened.
 - **One content file.** `js/content.js` feeds both languages, the assistant and the structured data.
+
+## Privacy
+
+No cookies, no profiles, no advertising. Job posts pasted into the assistant stay in the browser.
+
+Visits are measured in aggregate with Cloudflare Web Analytics, which stores nothing in the browser. It is off until a site token is set in `tools/analytics.js`, and the site works the same when it is blocked. What it measures, what it does not and how to remove it: [spec 028](docs/specs/028-privacy-first-analytics.md).
 
 ## Quality
 
@@ -38,7 +44,10 @@ Decisions and specs are in `docs/`.
 
 ## Deploy
 
-Cloudflare Workers serves the repository as static assets (`wrangler.jsonc`), leaving out what `.assetsignore` lists. It needs no build command. Pushing to `main` publishes; other branches get a preview.
+Production is [anaizaguirre.com](https://anaizaguirre.com/), on Cloudflare Workers. It serves this repository as static assets (`wrangler.jsonc`), without what `.assetsignore` lists, and needs no build command.
+
+- **Merging to `main` publishes.** Cloudflare does not wait for the tests, so merge only when the pull request is green.
+- **Every other branch gets a preview** on `workers.dev`, linked from its pull request.
 
 ## Credits
 
