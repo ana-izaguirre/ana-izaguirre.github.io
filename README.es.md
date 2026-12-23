@@ -15,7 +15,7 @@ En línea: [anaizaguirre.com](https://anaizaguirre.com/) y [anaizaguirre.com/en]
 
 Sin cookies, sin perfiles y sin publicidad. Las vacantes que se pegan en el asistente no salen del navegador.
 
-Las visitas se miden de forma agregada con Cloudflare Web Analytics, que no guarda nada en el navegador. Está desactivado hasta poner el token del sitio en `tools/analytics.js`, y la web funciona igual si se bloquea. Qué mide, qué no y cómo quitarlo: [spec 028](docs/specs/028-privacy-first-analytics.md) (en inglés).
+Las visitas se miden de forma agregada con Cloudflare Web Analytics, que no guarda nada en el navegador. Cloudflare añade su script al servir la página, así que no está en este repositorio, y la web funciona igual si se bloquea. Qué mide, qué no y cómo quitarlo: [spec 028](docs/specs/028-privacy-first-analytics.md) (en inglés).
 
 ## Calidad
 

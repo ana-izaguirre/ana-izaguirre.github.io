@@ -5,10 +5,9 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { CASES, JOBS, LINKS, PROJECTS, SKILLS, UI } from '../js/content.js';
-import { TOKEN, beacon } from './analytics.js';
 
 const SITE = 'https://anaizaguirre.com';
-/** Shown in the footer only when analytics is on. */
+/** Cloudflare's own notice, linked from the footer. */
 const PRIVACY = 'https://www.cloudflare.com/privacypolicy/';
 const PATH = { es: '/', en: '/en/' };
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -196,7 +195,7 @@ ${section('contact', t.ct_h, '', `<p class="say">${esc(t.ct_p)}</p>
 <div class="row">${copy('big')}${external(LINKS.in, `${ICON.linkedin}LinkedIn`, 'btn ghost')}${external(LINKS.gh, `${ICON.github}GitHub`, 'btn ghost')}</div>`)}
 </main>
 
-<footer><div class="wrap"><span>© 2026 Ana Izaguirre. ${t.foot}${TOKEN && ` ${t.analytics} ${external(PRIVACY, t.analytics_a)}.`}</span><a class="up" href="#top" hidden aria-label="${t.up}" data-tip="${t.up}">${ICON.up}</a></div></footer>
+<footer><div class="wrap"><span>© 2026 Ana Izaguirre. ${t.foot} ${t.analytics} ${external(PRIVACY, t.analytics_a)}.</span><a class="up" href="#top" hidden aria-label="${t.up}" data-tip="${t.up}">${ICON.up}</a></div></footer>
 <nav class="dock mob" aria-label="${t.nav_quick}">${[['top', 'home', 'home'], ['exp', 'exp', 'chip_exp'], ['proj', 'proj', 'nav_proj'], ['skills', 'skills', 'chip_skills'], ['contact', 'mail', 'nav_contact']].map(([id, icon, key]) => `<a href="#${id}">${ICON[icon]}<span>${t[key]}</span></a>`).join('')}</nav>
 <button class="fab" data-open="chat" aria-haspopup="dialog">${ICON.chat}<span>${t.c_open}</span></button>
 <p id="toast" role="status"></p>
@@ -217,7 +216,7 @@ ${printed}
 <p id="mic-status" class="small" role="status"></p>
 <form><button type="button" class="ico" id="mic" aria-pressed="false" aria-label="${t.c_mic}">${ICON.mic}</button><textarea id="q" rows="1" placeholder="${t.c_ph}" aria-label="${t.c_ph}"></textarea><button class="ico send" aria-label="${t.c_send}">${ICON.right}</button></form></dialog>
 <script type="module" src="/js/app.js"></script>
-${beacon(TOKEN)}</body>
+</body>
 </html>
 `;
 }
