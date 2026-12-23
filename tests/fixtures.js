@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const RAW = path.join(import.meta.dirname, '..', 'coverage', 'raw');
-const OURS = /\/(app\.js|index\.html|js\/[\w-]+\.js)(\?|$)/;
+const OURS = /\/js\/[\w-]+\.js(\?|$)/;
 
 export const test = base.extend({
   page: async ({ page }, use, testInfo) => {

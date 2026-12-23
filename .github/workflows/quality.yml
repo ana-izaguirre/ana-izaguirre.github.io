@@ -23,6 +23,10 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      # The committed pages must match js/content.js and tools/build.js.
+      - name: Pages are up to date
+        run: npm run build:check
+
       - name: Unit tests
         run: npm run test:unit
 
