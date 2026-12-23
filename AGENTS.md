@@ -29,8 +29,11 @@ reviewer reading the source is a bug.
 6. **The page stands on its own.** All content is in the HTML; scripts only add
    behaviour. Nothing may shift when they arrive; `tests/layout.spec.js`
    guards this.
-7. **Lab is not production.** Personal projects are labelled PoC / Lab. Python
-   and AI are "learning now", never senior skills. No expired certification.
+7. **Each claim at its real level.** She is a Software Engineer, Backend & AI:
+   not a junior, and not a Tech Lead. Jobs, personal projects (PoC / Lab),
+   academic work and current learning stay apart. Python and AI are growth, not
+   commercial experience. A technology counts as professional only if a job in
+   `js/content.js` shows it; a test checks this. No expired certification.
 8. **Language of artefacts.**
    - Code comments, commit messages, PRs, specs and docs: English.
    - Spanish only in `README.es.md` and in the Spanish UI copy.

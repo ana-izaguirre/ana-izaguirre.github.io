@@ -5,6 +5,10 @@ on:
   workflow_call:
   workflow_dispatch:
 
+# It only reads the code; artifacts need nothing more.
+permissions:
+  contents: read
+
 jobs:
   e2e:
     name: E2E, layout and accessibility

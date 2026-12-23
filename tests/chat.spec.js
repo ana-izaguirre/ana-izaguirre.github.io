@@ -21,7 +21,15 @@ test('answers from the CV, filters, clears and closes', async ({ page }) => {
   await page.locator('[data-filter=proj]').click();
   await expect(page.locator('[data-filter=proj]')).toHaveAttribute('aria-pressed', 'true');
   await ask(page, 'Datadog');
-  await expect(last(page)).toContainText('No tengo ese dato');
+  await expect(last(page)).toContainText('Prueba con Todo el CV');
+
+  // Changing the filter repeats the question; pressing the same one does not.
+  await page.locator('[data-filter=exp]').click();
+  await expect(page.locator('.me').last()).toContainText('Datadog (Experiencia)');
+  await expect(last(page)).toContainText('Allergan');
+  const answers = await page.locator('.msg').count();
+  await page.locator('[data-filter=exp]').click();
+  expect(await page.locator('.msg').count()).toBe(answers);
   await page.locator('.filters').click({ position: { x: 1, y: 1 } });
 
   const before = await page.locator('.msg').count();

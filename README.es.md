@@ -6,8 +6,8 @@ En línea: [anaizaguirre.com](https://anaizaguirre.com/) y [anaizaguirre.com/en]
 
 ## Qué mirar
 
-- **Un asistente que no puede inventar.** Busca en el CV dentro del navegador y lo cita. Si pegas una vacante, dice qué encaja, qué está aprendiendo y qué falta.
-- **Producción y laboratorio, por separado.** Los puestos se leen como contexto, decisión y resultado. Los proyectos propios llevan la etiqueta PoC / Lab.
+- **Un asistente que no puede inventar.** Busca en el CV dentro del navegador y lo cita. Si pegas una vacante, ordena las tecnologías según la evidencia, sin dar una nota.
+- **Trabajo, proyectos y aprendizaje, por separado.** Los puestos se leen como contexto, decisión y resultado. Los proyectos personales y académicos dicen qué funciona hoy, y tres se abren en casos técnicos.
 - **Completa sin JavaScript.** Todo el contenido está en el HTML; el asistente se carga al abrirlo.
 - **Un solo archivo de contenido.** `js/content.js` alimenta los dos idiomas, el asistente y los datos estructurados.
 

@@ -4,7 +4,7 @@
 //   npm run build:check    fail if they are out of date (CI runs this)
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { JOBS, LINKS, PROJECTS, SKILLS, UI } from '../js/content.js';
+import { CASES, JOBS, LINKS, PROJECTS, SKILLS, UI } from '../js/content.js';
 import { TOKEN, beacon } from './analytics.js';
 
 const SITE = 'https://anaizaguirre.com';
@@ -72,7 +72,8 @@ function meta(lang, t) {
     alumniOf: [{ '@type': 'CollegeOrUniversity', name: 'Universidade da Coruña' }, { '@type': 'CollegeOrUniversity', name: 'Universidad Nacional Autónoma de Honduras' }],
   };
   // ProfilePage is the type Google documents for a page about one person.
-  const profile = { '@context': 'https://schema.org', '@type': 'ProfilePage', url, inLanguage: lang, mainEntity: person };
+  const site = { '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE + '/', name: 'Ana Izaguirre', inLanguage: ['es', 'en'] };
+  const profile = { '@type': 'ProfilePage', url, name: t.title, inLanguage: lang, isPartOf: { '@id': site['@id'] }, mainEntity: person };
   return `<meta name="description" content="${esc(t.desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="${url}">
@@ -90,7 +91,7 @@ function meta(lang, t) {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(t.og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">${JSON.stringify(profile)}</script>
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [profile, site] })}</script>
 <script type="importmap">${importMap}</script>`;
 }
 
@@ -101,11 +102,17 @@ function job(j, lang, t) {
 <div class="open">${rows.map(([c, d, r]) => `<dl class="cdr">${cell('ctx', c)}${cell('dec', d)}${cell('res', r)}</dl>`).join('')}${tags(j.tags)}</div></details>`;
 }
 
+function caseStudy(c, lang, t) {
+  const [title, parts] = c[lang];
+  return `<details id="${c.id}"><summary><span class="yr">${c.project}</span><div><h4>${esc(title)}</h4></div><span class="plus" aria-hidden="true"></span></summary>
+<div class="open"><dl class="cdr">${Object.entries(parts).map(([k, v]) => `<div><dt>${t[k]}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></details>`;
+}
+
 function project(p, lang, t) {
   const c = p[lang];
   const pair = (k, v) => `<dt>${t[k]}</dt><dd>${esc(v)}</dd>`;
-  return `<article class="card" id="${p.id}"><header><h3>${p.id}</h3><span class="lab">${t.lab}</span></header>
-<dl>${pair('problem', c.p)}${pair('dec', c.d)}${pair('learn', c.l)}</dl><p class="small">${esc(c.ev)}</p>${tags(p.tags)}
+  return `<article class="card" id="${p.id}"><header><h3>${p.id}</h3><span class="lab">${t[p.kind ?? 'lab']}</span></header>
+<dl>${pair('problem', c.p)}${pair('dec', c.d)}${pair('learn', c.l)}${pair('status', c.st)}</dl><p class="small">${esc(c.ev)}</p>${tags(p.tags)}
 <p class="links2">${external(p.repo, `${ICON.github}${t.repo}<span class="sr"> ${p.id}</span>`)}${p.demo ? external(p.demo, `${t.demo}<span class="sr"> ${p.id}</span>`) : ''}</p></article>`;
 }
 
@@ -166,9 +173,11 @@ ${printed}
 <div class="portrait"><span class="halo" aria-hidden="true"></span><picture><source type="image/avif" srcset="${srcset('avif')}" sizes="${sizes}"><img src="/img/ana-560.webp" srcset="${srcset('webp')}" sizes="${sizes}" width="1120" height="1125" fetchpriority="high" alt="${esc(t.portrait)}"></picture></div>
 </div><button class="lights" data-on="${t.motion_on}" data-off="${t.motion_off}">${ICON.bulb}<span>${t.motion_off}</span></button></section>
 
-${section('exp', t.exp_h, t.exp_p, `<div id="jobs">${JOBS.map((j) => job(j, lang, t)).join('\n')}</div>`)}
+${section('exp', t.exp_h, t.exp_p, `<div id="jobs" class="folds">${JOBS.map((j) => job(j, lang, t)).join('\n')}</div>`)}
 
-${section('proj', t.proj_h, t.proj_p, `<div class="rail">${PROJECTS.map((p) => project(p, lang, t)).join('\n')}</div>`)}
+${section('proj', t.proj_h, t.proj_p, `<div class="rail">${PROJECTS.map((p) => project(p, lang, t)).join('\n')}</div>
+<h3 class="cases">${t.cases_h}</h3><p class="lead">${esc(t.cases_p)}</p>
+<div class="folds">${CASES.map((c) => caseStudy(c, lang, t)).join('\n')}</div>`)}
 
 ${section('skills', t.sk_h, t.sk_p, skills(t))}
 

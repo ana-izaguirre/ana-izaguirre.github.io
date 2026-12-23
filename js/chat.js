@@ -16,6 +16,7 @@ const status = (text) => { $('#mic-status').textContent = text; };
 
 let filter = 'all';
 let matching = false; // waiting for a job post instead of a question
+let asked = ''; // the last question, repeated when the filter changes
 let bubbles = 0;
 
 const reader = createReader(lang, (id) => {
@@ -67,6 +68,7 @@ function suggestions() {
   for (const chip of chips) {
     const button = el('button', { type: 'button' }, chip.label);
     button.addEventListener('click', () => {
+      asked = '';
       mine(chip.label);
       setMatching(chip.key === 'fit');
       reply(chip.answer);
@@ -81,6 +83,7 @@ function reset() {
   reader.stop();
   dictation.stop();
   status('');
+  asked = '';
   log.replaceChildren();
   setMatching(false);
   reply({ text: [t.c_hi] });
@@ -100,6 +103,7 @@ $('form', dialog).addEventListener('submit', (event) => {
   field.value = '';
   resize();
   mine(text);
+  asked = matching ? '' : text;
   const answer = matching ? fit(text) : ask(text, filter);
   reply(answer);
   if (!answer.keep) setMatching(false);
@@ -111,9 +115,10 @@ field.addEventListener('keydown', (event) => {
   $('form', dialog).requestSubmit();
 });
 $('.filters', dialog).addEventListener('click', ({ target }) => {
-  if (!target.dataset.filter) return;
+  if (!target.dataset.filter || target.dataset.filter === filter) return;
   filter = target.dataset.filter;
   for (const button of $$('[data-filter]')) button.setAttribute('aria-pressed', button === target);
+  if (asked) { mine(`${asked} (${target.textContent})`); reply(ask(asked, filter)); }
 });
 $('[data-act=clear]').addEventListener('click', () => { reset(); field.focus(); });
 mic.addEventListener('click', () => { reader.stop(); dictation.toggle(); });

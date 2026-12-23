@@ -1,7 +1,7 @@
 // The content is one file in two languages: neither may fall behind.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { CHIPS, JOBS, LINKS, PROJECTS, TERMS, UI } from '../../js/content.js';
 
 test('both languages define the same texts, with none empty', () => {
@@ -26,4 +26,18 @@ test('the CVs offered for download exist', () => {
 test('each technology has one level', () => {
   const names = TERMS.map(([, name]) => name);
   assert.equal(new Set(names).size, names.length);
+});
+
+test('no page or CV claims what the projects do not offer', () => {
+  // LatinoMigra's forum exists in its code but is not linked, so nobody can use it.
+  for (const file of ['index.html', 'en/index.html', 'tools/cv/es.html', 'tools/cv/en.html']) assert.doesNotMatch(readFileSync(file, 'utf8'), /\b(foros?|forums?)\b/i, file);
+});
+
+test('pages and CVs agree on who she is and how she can work', () => {
+  for (const [file, ...facts] of [
+    ['index.html', /BACKEND &amp; AI/, /autorización para trabajar en España/, /B2\+/, /resencial en Zaragoza, híbrido o remoto/],
+    ['en/index.html', /BACKEND &amp; AI/, /authorized to work in Spain/, /B2\+/, /[Oo]n site in Zaragoza, hybrid or remote/],
+    ['tools/cv/es.html', /Backend &amp; AI/, /autorización para trabajar en España/, /B2\+/, /presencial en Zaragoza, híbrido o remoto/],
+    ['tools/cv/en.html', /Backend &amp; AI/, /authorized to work in Spain/, /B2\+/, /on site in Zaragoza, hybrid or remote/],
+  ]) for (const fact of facts) assert.match(readFileSync(file, 'utf8'), fact, file);
 });
