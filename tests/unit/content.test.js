@@ -67,3 +67,12 @@ test('no text is defined and never used', () => {
   const built = /^(t_|fit_|tab_)/; // keys put together from a name
   for (const key of Object.keys(UI.es)) if (!built.test(key) && key !== 'thesis') assert.match(code, new RegExp(`\\bt\\.${key}\\b|'${key}'`), key);
 });
+
+test('the CVs name React in the jobs where the page does', () => {
+  const jobs = JOBS.filter((job) => job.tags.includes('React'));
+  assert.deepEqual(jobs.map((job) => job.id), ['autofi', 'laureate']);
+  for (const file of ['tools/cv/es.html', 'tools/cv/en.html']) for (const job of jobs) {
+    const entry = readFileSync(file, 'utf8').split('<div class="r">').find((part) => part.includes(`, ${job.co}</h3>`));
+    assert.match(entry, /React/, `${file} ${job.id}`);
+  }
+});
