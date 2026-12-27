@@ -210,16 +210,17 @@ test.describe('on a phone', () => {
     await page.locator('.bar [data-act=theme]').click();
     await expect(page.locator('html')).toHaveCSS('color-scheme', /only/);
     // The computed colour is right even when the browser repaints it, so look at a pixel.
-    const png = (await page.screenshot({ clip: { x: 4, y: 70, width: 1, height: 1 } })).toString('base64');
-    const [red] = await page.evaluate(async (data) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${data}`;
-      await image.decode();
-      const canvas = document.createElement('canvas').getContext('2d');
-      canvas.drawImage(image, 0, 0);
-      return canvas.getImageData(0, 0, 1, 1).data;
-    }, png);
-    expect(red).toBeGreaterThan(200);
+    await expect.poll(async () => {
+      const png = (await page.screenshot({ clip: { x: 4, y: 70, width: 1, height: 1 } })).toString('base64');
+      return page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = document.createElement('canvas').getContext('2d');
+        canvas.drawImage(image, 0, 0);
+        return canvas.getImageData(0, 0, 1, 1).data[0];
+      }, png);
+    }).toBeGreaterThan(200);
   });
 
   test('back to top is there on a phone too', async ({ page }) => {
