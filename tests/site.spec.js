@@ -24,7 +24,7 @@ test('each language has its own page, and they point at each other', async ({ pa
   for (const [path, lang] of [['/', 'es'], ['/en/', 'en']]) {
     await visit(page, path);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await expect(page.locator('h1')).toHaveText('Ana Izaguirre, Software Engineer, Backend & AI');
+    await expect(page.locator('h1')).toHaveText('Ana Izaguirre, Full Stack Engineer, Backend & AI');
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://anaizaguirre.com${path}`);
     await expect(page.locator('link[hreflang]')).toHaveCount(3);
     await expect(page).toHaveTitle(/^Ana Izaguirre/);

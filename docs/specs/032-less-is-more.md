@@ -46,3 +46,6 @@ pixel under Android's automatic dark mode. axe, coverage and Lighthouse as befor
 The slogan and the Honduras and Zaragoza signposts are gone: name and role lead the
 page. PostgreSQL (Allergan) and MySQL (Intel) are professional experience, on the
 pages, in both CVs and in the assistant.
+
+The title is now Full Stack Engineer, Backend & AI, everywhere. The previous one,
+Software Engineer, Backend & AI, hid the frontend work at Intel, AutoFi and Laureate.

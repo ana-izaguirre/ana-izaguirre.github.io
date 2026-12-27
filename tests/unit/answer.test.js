@@ -96,7 +96,9 @@ test('work authorization and place of work are plain, and never read as pending'
 });
 
 test('it presents a software engineer, with AI as growth', () => {
-  assert.match(es.ask('¿Eres Tech Lead?').text[0], /Soy Software Engineer/);
+  assert.match(es.ask('¿Eres Tech Lead?').text[0], /Soy ingeniera full stack/);
+  assert.match(es.ask('¿Haces frontend?').text[0], /Angular.*React/);
+  assert.match(en.ask('Are you full-stack?').text[0], /^Yes, I’m full stack/);
   assert.match(en.ask('Have you been a team manager?').text[0], /not looking for a management role/);
   assert.match(es.ask('¿Tienes experiencia con IA?').text[0], /No tengo experiencia comercial en machine learning/);
   assert.match(en.ask('What is your English level?').text[0], /B2\+/);
@@ -137,7 +139,7 @@ test('a job post is told from a question', () => {
 });
 
 test('open questions get a useful answer', () => {
-  assert.match(es.ask('Háblame de ti').text[0], /ingeniera de software backend/);
+  assert.match(es.ask('Háblame de ti').text[0], /ingeniera full stack/);
   assert.match(en.ask('Why should we hire you?').text[0], /event-driven/);
   assert.match(es.ask('¿Cómo usas la IA?').text[0], /reviso y corrijo/);
   assert.match(en.ask('What are your weaknesses?').text[0], /^Commercial experience with Python/);

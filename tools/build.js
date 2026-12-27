@@ -66,8 +66,8 @@ function meta(lang, t) {
   const person = {
     '@type': 'Person', '@id': `${SITE}/#ana`, name: 'Ana Izaguirre', jobTitle: t.job, description: t.desc, url: SITE + '/', image: `${SITE}/img/ana-840.webp`, email: 'mailto:' + LINKS.mail,
     sameAs: [LINKS.in, LINKS.gh], address: { '@type': 'PostalAddress', addressLocality: 'Zaragoza', addressCountry: 'ES' }, knowsLanguage: ['es', 'en', 'pt'],
-    knowsAbout: ['Backend development', 'Node.js', 'TypeScript', 'GraphQL', 'AWS', 'React', 'Event-driven architecture', 'Distributed systems', 'Observability'],
-    hasOccupation: { '@type': 'Occupation', name: 'Software Engineer', occupationLocation: { '@type': 'City', name: 'Zaragoza' }, skills: 'Node.js, TypeScript, GraphQL, AWS, React' },
+    knowsAbout: ['Full stack development', 'Backend development', 'Node.js', 'TypeScript', 'GraphQL', 'AWS', 'React', 'Event-driven architecture', 'Distributed systems', 'Observability'],
+    hasOccupation: { '@type': 'Occupation', name: 'Full Stack Engineer', occupationLocation: { '@type': 'City', name: 'Zaragoza' }, skills: 'Node.js, TypeScript, GraphQL, AWS, React' },
     alumniOf: [{ '@type': 'CollegeOrUniversity', name: 'Universidade da Coruña' }, { '@type': 'CollegeOrUniversity', name: 'Universidad Nacional Autónoma de Honduras' }],
   };
   // ProfilePage is the type Google documents for a page about one person.
