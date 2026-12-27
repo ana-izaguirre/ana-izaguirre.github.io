@@ -1,29 +1,10 @@
-// The small interactive pieces: copy email, download the CV, skill tabs,
-// signposts and the title that greets when the tab goes to the background.
-import { $, $$, el, toast } from './dom.js';
-
-/** Fallback for browsers or frames where the async clipboard is not allowed. */
-function copyWithSelection(text, near) {
-  const field = el('textarea', { class: 'sr' });
-  field.value = text;
-  near.after(field);
-  field.select();
-  let copied = false;
-  try { copied = document.execCommand('copy'); } catch { /* reported as not copied */ }
-  field.remove();
-  near.focus();
-  return copied;
-}
+// The small interactive pieces: copy email, download the CV, signposts
+// and the title that greets when the tab goes to the background.
+import { $, $$, copyText, el, toast } from './dom.js';
 
 async function copyEmail(button) {
-  const { mail, done, fail, label } = button.dataset;
-  let copied = true;
-  try { await navigator.clipboard.writeText(mail); } catch { copied = copyWithSelection(mail, button); }
-  const text = $('span', button);
-  text.textContent = copied ? done : mail; // not copied: at least leave it in sight
-  toast(copied ? done : fail);
-  clearTimeout(button.timer);
-  button.timer = setTimeout(() => { text.textContent = label; }, 2200);
+  const { mail, done, fail } = button.dataset;
+  toast(await copyText(mail, button) ? done : fail);
 }
 
 /**
@@ -47,29 +28,6 @@ async function downloadCv(event) {
     toast(done);
   } catch { toast(fail); }
   link.ariaBusy = null;
-}
-
-function initTabs() {
-  const tabs = $$('[role=tab]');
-  const pick = (chosen) => {
-    for (const tab of tabs) {
-      const on = tab === chosen;
-      tab.setAttribute('aria-selected', on);
-      tab.tabIndex = on ? 0 : -1;
-      document.getElementById(tab.getAttribute('aria-controls')).classList.toggle('on', on);
-    }
-  };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => pick(tab));
-    tab.addEventListener('keydown', (event) => {
-      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
-      if (next === undefined) return;
-      event.preventDefault();
-      const tabNext = tabs.at(next % tabs.length);
-      pick(tabNext);
-      tabNext.focus();
-    });
-  });
 }
 
 function initSigns() {
@@ -97,7 +55,6 @@ function initTitle() {
 export function initWidgets() {
   for (const button of $$('[data-act=copy]')) button.addEventListener('click', () => copyEmail(button));
   for (const link of $$('a[download]')) link.addEventListener('click', downloadCv);
-  initTabs();
   initSigns();
   initTitle();
 }

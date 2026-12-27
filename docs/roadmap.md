@@ -39,6 +39,7 @@ metrics on every project, honest "good fit / bad fit").
 | 28 | Professional consistency: one set of facts across both pages, both CVs and the assistant; technical cases | **Highest** for recruiters | Medium (must not invent) | M | Done (spec 029) |
 | 29 | UX: feedback for every action, large text, phones on their side, face first on phones | High | Low | M | Done (spec 030) |
 | 30 | One production: retire the GitHub Pages copy and the unused analytics snippet | Medium | Low | S | Done (spec 031) |
+| 31 | Less on the page: each fact once, icons for links, and an assistant built around the job post | **Highest** for recruiters | Medium | M | Done (spec 032) |
 
 ## Why this order
 

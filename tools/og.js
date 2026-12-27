@@ -20,8 +20,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'dark', reducedMotion: 'reduce' });
 for (const [lang, path] of [['es', '/'], ['en', '/en/']]) {
   await page.goto(`http://localhost:${server.address().port}${path}`);
-  await page.addStyleTag({ content: `:root{--head:0px;--dock:0px}.bar,.dock,.fab,.up,.lights,.signs,.cta,.avail .mob{display:none!important}
-.hero .wrap{height:630px;min-height:0;padding:0 50px;max-width:none}.copy{padding:0;justify-content:center}.l2,.l1{display:none}h1{font-size:58px}.portrait{width:560px}` });
+  await page.addStyleTag({ content: `:root{--head:0px;--dock:0px}.bar,.dock,.fab,.up,.lights,.signs,.cta{display:none!important}
+.hero .wrap{height:630px;min-height:0;padding:0 50px;max-width:none}.copy{padding:0;justify-content:center}.l2,.l1{display:none}.headline{font-size:58px}.portrait{width:560px}` });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `og-${lang}.png` });

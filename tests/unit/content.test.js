@@ -6,7 +6,7 @@ import { CHIPS, JOBS, LINKS, PROJECTS, TERMS, UI } from '../../js/content.js';
 
 test('both languages define the same texts, with none empty', () => {
   assert.deepEqual(Object.keys(UI.es).sort(), Object.keys(UI.en).sort());
-  for (const lang of ['es', 'en']) for (const [key, value] of Object.entries(UI[lang])) assert.ok(value.length > 0, `${lang}.${key}`);
+  for (const lang of ['es', 'en']) for (const [key, value] of Object.entries(UI[lang])) assert.ok(value.length > 0 || typeof value === 'object', `${lang}.${key}`);
 });
 
 test('every job and project tells the same story in both languages', () => {
@@ -35,8 +35,8 @@ test('no page or CV claims what the projects do not offer', () => {
 
 test('pages and CVs agree on who she is and how she can work', () => {
   for (const [file, ...facts] of [
-    ['index.html', /BACKEND &amp; AI/, /autorización para trabajar en España/, /B2\+/, /resencial en Zaragoza, híbrido o remoto/],
-    ['en/index.html', /BACKEND &amp; AI/, /authorized to work in Spain/, /B2\+/, /[Oo]n site in Zaragoza, hybrid or remote/],
+    ['index.html', /Backend &amp; AI/, /autorización para trabajar en España/, /B2\+/, /resencial en Zaragoza, híbrido o remoto/],
+    ['en/index.html', /Backend &amp; AI/, /authorized to work in Spain/, /B2\+/, /[Oo]n site in Zaragoza, hybrid or remote/],
     ['tools/cv/es.html', /Backend &amp; AI/, /autorización para trabajar en España/, /B2\+/, /presencial en Zaragoza, híbrido o remoto/],
     ['tools/cv/en.html', /Backend &amp; AI/, /authorized to work in Spain/, /B2\+/, /on site in Zaragoza, hybrid or remote/],
   ]) for (const fact of facts) assert.match(readFileSync(file, 'utf8'), fact, file);
@@ -60,4 +60,10 @@ test('both pages say who measures the visits', () => {
     assert.ok(page.includes(UI[lang].analytics), file);
     assert.match(page, /cloudflare\.com\/[^"]*privacypolicy/, file);
   }
+});
+
+test('no text is defined and never used', () => {
+  const code = ['tools/build.js', 'js/answer.js', 'js/chat.js', 'js/voice.js'].map((file) => readFileSync(file, 'utf8')).join('\n');
+  const built = /^(t_|fit_|tab_)/; // keys put together from a name
+  for (const key of Object.keys(UI.es)) if (!built.test(key) && key !== 'thesis') assert.match(code, new RegExp(`\\bt\\.${key}\\b|'${key}'`), key);
 });

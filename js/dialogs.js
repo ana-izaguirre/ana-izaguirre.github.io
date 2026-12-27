@@ -12,7 +12,6 @@ function outside(event, dialog) {
 
 async function open(id) {
   const dialog = document.getElementById(id);
-  if ($('#menu').open) $('#menu').close();
   if (id === 'chat') {
     // Loaded on first use: most visits never need the assistant's code.
     const { startChat } = await import('./chat.js');

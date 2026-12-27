@@ -20,9 +20,8 @@ for (const [name, width, height] of [['desktop', 1280, 900], ['tablet', 768, 102
       for (const path of ['/', '/en/']) {
         await page.goto(path);
         await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-        await page.locator('#tab-ai').click();
         expect(await violations(page)).toEqual([]);
-        await page.locator('.fab').click();
+        await page.locator('[data-open=chat]:visible').click();
         await expect(page.locator('.sug')).toBeVisible();
         expect(await violations(page)).toEqual([]);
         await page.keyboard.press('Escape');

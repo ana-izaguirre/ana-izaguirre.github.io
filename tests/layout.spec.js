@@ -24,7 +24,7 @@ for (const width of [320, 360, 390, 430, 700, 768, 1024, 1100, 1440]) {
 test('main controls on a phone are at least 44px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
-  const small = await page.$$eval('.bar a, .bar button, .dock a, .fab, .lights, .btn, .tabs button, summary', (nodes) => nodes
+  const small = await page.$$eval('.bar a, .bar button, .dock a, .dock button, .up, .social a, .social button, .card a, .btn, summary', (nodes) => nodes
     .map((n) => [n.textContent.trim().slice(0, 20), n.getBoundingClientRect()]).filter(([, r]) => r.width && (r.height < 43.5 || r.width < 43.5)).map(([t, r]) => `${t} ${r.width}x${r.height}`));
   expect(small).toEqual([]);
 });
@@ -41,7 +41,7 @@ test('fits on the smallest phone even before the web fonts arrive', async ({ pag
   for (const [width, path] of [[320, '/'], [320, '/en/'], [360, '/'], [360, '/en/']]) {
     await page.setViewportSize({ width, height: 740 });
     await page.goto(path);
-    const out = await page.$$eval('.bar *, .dock *, .tabs button, h1 span', (nodes) => nodes.filter((n) => n.getBoundingClientRect().right > innerWidth).map((n) => n.outerHTML.slice(0, 60)));
+    const out = await page.$$eval('.bar *, .dock *, .headline span', (nodes) => nodes.filter((n) => n.getBoundingClientRect().right > innerWidth).map((n) => n.outerHTML.slice(0, 60)));
     expect(out).toEqual([]);
   }
 });
@@ -60,8 +60,10 @@ for (const [size, screens] of [[24, [[320, 568], [390, 844], [1280, 720]]], [32,
           const opener = page.locator(`[data-open=${id}]:visible`).first();
           if (!(await opener.count())) continue;
           await opener.click();
+          await expect(page.locator(`#${id}`)).toBeVisible(); // the assistant loads on first use
           expect(await page.locator(`#${id}`).evaluate((d) => d.scrollWidth - d.clientWidth), `${path} ${width} ${id}`).toBeLessThanOrEqual(1);
           await page.keyboard.press('Escape');
+          await expect(page.locator(`#${id}`)).toBeHidden();
         }
         await page.close();
       }
@@ -80,7 +82,7 @@ test('a phone on its side keeps the face, the page and the conversation in view'
     });
     expect(seen.bars, `${width}`).toBeLessThan(0.32);
     expect(seen.face, `${width}`).toBeLessThan(height);
-    await page.locator('.fab').click();
+    await page.locator('[data-open=chat]:visible').click();
     await expect(page.locator('.sug')).toBeVisible();
     expect((await page.locator('#log').boundingBox()).height, `${width}`).toBeGreaterThan(120);
     await page.keyboard.press('Escape');
@@ -92,7 +94,7 @@ test('on small phones the face and the way to contact fit on the first screen', 
     await page.setViewportSize({ width, height });
     await page.goto(path);
     const dock = (await page.locator('.dock').boundingBox()).y;
-    const [face, action] = [await page.locator('.portrait img').boundingBox(), await page.locator('.cta .big').boundingBox()];
+    const [face, action] = [await page.locator('.portrait img').boundingBox(), await page.locator('.cta .big').first().boundingBox()];
     expect(face.y + face.height, `${width}x${height}`).toBeLessThan(dock);
     expect(action.y + action.height, `${width}x${height}`).toBeLessThanOrEqual(dock);
   }
