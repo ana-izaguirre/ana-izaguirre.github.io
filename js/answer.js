@@ -38,7 +38,8 @@ export function passages(lang) {
 
 const short = (company) => company.replace(/ \(.*| Data Labs.*| Education$/, '');
 /** Where she used a technology: the companies whose job, in either language, names it. */
-const companies = (pattern) => JOBS.filter((job) => pattern.test([...job.tags, JSON.stringify([job.es, job.en])].join('\n'))).map((job) => short(job.co));
+const jobsWith = (pattern) => JOBS.filter((job) => pattern.test([...job.tags, JSON.stringify([job.es, job.en])].join('\n')));
+const companies = (pattern) => jobsWith(pattern).map((job) => short(job.co));
 
 /** What a job post asks for besides technologies. */
 const CONDITIONS = {
@@ -80,13 +81,17 @@ export function createAssistant(lang) {
     const hits = (typed.length ? typed : found).filter((hit, i, all) => hit.score >= all[0].score * 0.55).slice(0, 2);
     if (!hits.length) return { text: [t.none], link: write };
 
-    const quoted = hits.map((hit) => docs.find((doc) => doc.id === hit.id));
+    // A list of skills proves nothing: for something used at work, quote the jobs.
+    const [solid] = matches('s', text);
+    const where = solid ? jobsWith(solid[0]) : [];
+    let quoted = hits.map((hit) => { const doc = docs.find((d) => d.id === hit.id); return { ...doc, said: hit.lines.map((n) => doc.lines[n].text).join(' ') }; });
+    if (where.length && quoted[0].to === 'skills') quoted = where.slice(0, 2).map((job) => { const doc = docs.find((d) => d.to === job.id); return { ...doc, said: (doc.lines.slice(0, -1).find((line) => solid[0].test(line.text)) ?? doc.lines[0]).text }; });
     const [first] = quoted;
     // Say the level too: having used Java once is not the same as knowing it today.
     const level = ['b', 'p', 'm', 'l'].find((l) => named(l, text).length);
     return {
-      text: [],
-      blocks: quoted.map((doc, i) => [doc.title, hits[i].lines.map((n) => doc.lines[n].text).join(' ')]),
+      text: where.length ? [t.used(where.map((job) => short(job.co)).join(', '))] : [],
+      blocks: quoted.map((doc) => [doc.title, doc.said]),
       foot: level && `${named(level, text).join(', ')}: ${t['fit_' + level].toLowerCase()}.`,
       link: first.to === 'cv' ? { href: LINKS.cv[lang], label: 'cvd_a' } : goTo(first.to),
     };

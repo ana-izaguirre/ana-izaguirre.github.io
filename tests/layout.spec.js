@@ -100,7 +100,7 @@ test('on small phones the face and the way to contact fit on the first screen', 
   }
 });
 
-test('no light sits on the text of a phone on its side, and the title takes two lines on a tablet', async ({ page }) => {
+test('no light sits on the text of a phone on its side, and name and title take one line each on a tablet', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
   await page.goto('/');
   const over = await page.evaluate(() => {
@@ -110,7 +110,9 @@ test('no light sits on the text of a phone on its side, and the title takes two 
   expect(over).toBe(0);
   for (const width of [701, 768, 896]) {
     await page.setViewportSize({ width, height: 900 });
-    const lines = await page.locator('h1').evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
-    expect(lines, `${width}`).toBe(2);
+    for (const part of ['.name', '.title']) {
+      const lines = await page.locator(part).evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
+      expect(lines, `${width} ${part}`).toBe(1);
+    }
   }
 });

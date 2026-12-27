@@ -27,7 +27,10 @@ export function initNavigation() {
   }, { rootMargin: '-35% 0px -60% 0px' });
   for (const id of SECTIONS) spy.observe(document.getElementById(id));
 
-  new IntersectionObserver(([cover]) => { $('.up').hidden = cover.isIntersecting; }, { rootMargin: '-120px 0px 0px' })
+  new IntersectionObserver(([cover]) => {
+    $('.up').hidden = cover.isIntersecting;
+    document.body.classList.toggle('at-cover', cover.isIntersecting); // the name is already there, large
+  }, { rootMargin: '-120px 0px 0px' })
     .observe($('#top'));
 
   addEventListener('hashchange', openTarget);

@@ -21,7 +21,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, col
 for (const [lang, path] of [['es', '/'], ['en', '/en/']]) {
   await page.goto(`http://localhost:${server.address().port}${path}`);
   await page.addStyleTag({ content: `:root{--head:0px;--dock:0px}.bar,.dock,.fab,.up,.lights,.cta{display:none!important}
-.hero .wrap{height:630px;min-height:0;padding:0 50px;max-width:none}.copy{padding:0;justify-content:center}.l2,.l1{display:none}h1{font-size:58px}h1 .sr{position:static;overflow:visible;clip-path:none;display:block;width:auto;height:auto;font-size:76px}.portrait{width:560px}` });
+.hero .wrap{height:630px;min-height:0;padding:0 50px;max-width:none}.copy{padding:0;justify-content:center}.l2,.l1{display:none}.name{font-size:84px}.title{font-size:38px}.avail{font-size:22px}.portrait{width:560px}` });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `og-${lang}.png` });

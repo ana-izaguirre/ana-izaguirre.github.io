@@ -41,6 +41,7 @@ metrics on every project, honest "good fit / bad fit").
 | 30 | One production: retire the GitHub Pages copy and the unused analytics snippet | Medium | Low | S | Done (spec 031) |
 | 31 | Less on the page: each fact once, icons for links, and an assistant built around the job post | **Highest** for recruiters | Medium | M | Done (spec 032) |
 | 32 | Transitions that also close, and two layout defects on tablets and sideways phones | Medium | Low | S | Done (spec 033) |
+| 33 | Job post comparison on the page; availability and work permit on the cover | **Highest** for recruiters | Medium | M | Done (spec 034) |
 
 ## Why this order
 

@@ -25,6 +25,7 @@ const ICON = {
   sun: line(['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400']),
   home: line('M4 11l8-7 8 7M6.500 9.500V20h11V9.500'), exp: line('M4 8h16v11H4zM9 8V5h6v3M4 13h16'), proj: line('M8 7l-5 5 5 5M16 7l5 5-5 5'), mail: line('M3 6h18v12H3zM3 7l9 7 9-7'),
   bin: line('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5'), mic: line('M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'),
+  check: line('M5 12.500l4.500 4.500L19 7.500'), permit: line(['M4 5h16v14H4z', 'M9 9a1.800 1.800 0 1 0 0 3.600a1.800 1.800 0 1 0 0-3.600z', 'M6.500 16c.6-1.700 4.400-1.700 5 0M15 10h2.500M15 14h2.500']), pin: line(['M12 21s-7-6.500-7-11.500a7 7 0 0 1 14 0C19 14.500 12 21 12 21z', 'M12 7.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4z']),
   copy: line(['M9 9h11v11H9z', 'M15 9V4H4v11h5']), open: line(['M14 4h6v6M20 4l-9 9', 'M18 14v6H4V6h6']), moon: line('M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z'),
 
   github: brand('M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'),
@@ -134,6 +135,7 @@ function page(lang) {
 
   return `${head(lang, t, t.title, meta(lang, t))}
 <link rel="modulepreload" href="${versioned('js/app.js')}">
+<noscript><style>#match{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">${t.skip}</a>
@@ -151,13 +153,19 @@ ${cvLink('ico cv', ICON.file, t.cv_label)}
 ${printed}
 <section class="hero" id="top" aria-labelledby="h1"><div class="flies" aria-hidden="true">${flies}</div><div class="wrap">
 <div class="copy">
-<h1 id="h1"><span class="sr">Ana Izaguirre, </span>${esc(t.role_h)}</h1>
+<h1 id="h1"><span class="name">Ana Izaguirre</span><span class="sr">, </span><span class="title">${esc(t.role_h)}</span></h1>
 <p class="sub">${esc(t.sub)}</p>
-<p class="avail">${t.av}</p>
+<ul class="avail"><li>${ICON.check}${t.av_now}</li><li>${ICON.permit}${t.av_permit}</li><li>${ICON.pin}${t.av_place}</li></ul>
 <div class="cta"><a class="btn big" href="#contact">${t.talk}</a><button class="btn big ghost" data-open="tldr">${t.tldr}</button><span class="social">${social}</span></div>
 </div>
 <div class="portrait"><span class="halo" aria-hidden="true"></span><picture><source type="image/avif" srcset="${srcset('avif')}" sizes="${sizes}"><img src="/img/ana-560.webp" srcset="${srcset('webp')}" sizes="${sizes}" width="1120" height="1125" fetchpriority="high" alt="${esc(t.portrait)}"></picture></div>
 </div>${lights('lights')}</section>
+
+<section class="sec" id="match" aria-labelledby="h-match"><div class="wrap">
+<div><h2 id="h-match">${t.match_h}</h2><p class="lead">${esc(t.match_p)}</p></div>
+<form><textarea rows="3" required aria-label="${t.match_l}" placeholder="${esc(t.match_ph)}"></textarea>
+<div class="row"><button class="btn big">${t.match_go}</button><button type="button" class="btn big ghost" data-act="example" data-text="${esc(t.match_t)}">${t.match_ex}</button></div></form>
+</div></section>
 
 ${section('exp', t.exp_h, '', `<div id="jobs" class="folds">${JOBS.map((j) => job(j, lang, t)).join('\n')}</div>`)}
 
