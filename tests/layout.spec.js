@@ -99,3 +99,18 @@ test('on small phones the face and the way to contact fit on the first screen', 
     expect(action.y + action.height, `${width}x${height}`).toBeLessThanOrEqual(dock);
   }
 });
+
+test('no light sits on the text of a phone on its side, and the title takes two lines on a tablet', async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.goto('/');
+  const over = await page.evaluate(() => {
+    const text = document.querySelector('.sub').getBoundingClientRect();
+    return [...document.querySelectorAll('.flies i')].filter((i) => { const r = i.getBoundingClientRect(); return r.width && r.left < text.right && r.right > text.left && r.bottom > text.top && r.top < text.bottom; }).length;
+  });
+  expect(over).toBe(0);
+  for (const width of [701, 768, 896]) {
+    await page.setViewportSize({ width, height: 900 });
+    const lines = await page.locator('h1').evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
+    expect(lines, `${width}`).toBe(2);
+  }
+});
