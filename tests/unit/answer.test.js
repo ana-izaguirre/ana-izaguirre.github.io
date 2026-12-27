@@ -2,7 +2,7 @@
 // never inflates a match.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAssistant, MAX_OFFER } from '../../js/answer.js';
+import { createAssistant, looksLikeOffer, MAX_OFFER } from '../../js/answer.js';
 import { CASES, JOBS, PROJECTS } from '../../js/content.js';
 
 const es = createAssistant('es');
@@ -19,16 +19,11 @@ test('answers quote the job where the technology was used', () => {
 test('what is not in the CV is said, not guessed', () => {
   assert.match(es.ask('¿Sabes Salesforce?').text[0], /^Salesforce no aparece/);
   assert.match(en.ask('Do you know Terraform and Rust?').text[0], /Rust, Terraform isn’t/);
-  for (const q of ['¿Cuál es tu salario?', '¿Tienes hijos?', 'xyzzy']) assert.equal(es.ask(q).text[0], es.t.none, q);
+  for (const q of ['¿Tienes hijos?', 'xyzzy']) assert.equal(es.ask(q).text[0], es.t.none, q);
 });
 
 test('a question made only of generic words still searches', () => {
   assert.ok(es.ask('experiencia').text.length || es.ask('experiencia').blocks.length);
-});
-
-test('a filter limits where answers come from', () => {
-  assert.match(titles(es.ask('TypeScript', 'proj'))[0], /PoC \/ Lab/);
-  assert.equal(es.ask('Datadog', 'proj').text[0], es.t.none_here);
 });
 
 test('asking for the CV links to the file in the right language', () => {
@@ -39,7 +34,7 @@ test('asking for the CV links to the file in the right language', () => {
 test('the matcher sorts technologies by real level', () => {
   const { text, blocks } = es.fit('Node.js, TypeScript, AWS, SonarQube. Java y PHP. PostgreSQL. Python. C++. Kafka. Terraform.');
   assert.deepEqual(Object.fromEntries(blocks), {
-    [es.t.fit_s]: 'Node.js, TypeScript, AWS, SonarQube', [es.t.fit_b]: 'Java, PHP', [es.t.fit_m]: 'C++', [es.t.fit_p]: 'PostgreSQL', [es.t.fit_l]: 'Python', [es.t.fit_t]: 'Kafka (RabbitMQ, SNS/SQS)', [es.t.fit_n]: 'Terraform',
+    [es.t.fit_s]: 'Node.js: Allergan, Intel, AutoFi\nTypeScript: Allergan, Intel, AutoFi\nAWS: Allergan, Laureate\nSonarQube: Intel, AutoFi', [es.t.fit_b]: 'Java, PHP', [es.t.fit_m]: 'C++', [es.t.fit_p]: 'PostgreSQL', [es.t.fit_l]: 'Python', [es.t.fit_t]: 'Kafka (RabbitMQ, SNS/SQS)', [es.t.fit_n]: 'Terraform',
   });
   assert.equal(text[0], 'Reconozco 11 tecnologías; 4 con experiencia profesional demostrada.');
 });
@@ -120,7 +115,34 @@ test('every technology called professional is shown in a job', () => {
   const evidence = JSON.stringify(JOBS);
   const claimed = en.fit('Node.js TypeScript GraphQL Express Lambda SQS RabbitMQ DynamoDB MongoDB React Angular Docker Kubernetes "GitHub Actions" Datadog Jest Cypress SonarQube').blocks[0];
   assert.equal(claimed[0], en.t.fit_s);
-  for (const name of claimed[1].split(', ')) assert.ok(name.split('/').some((x) => evidence.includes(x)), name);
+  for (const line of claimed[1].split('\n')) {
+    assert.match(line, /: \S/, line); // each one names at least one company
+    assert.ok(line.split(':')[0].split('/').some((x) => evidence.includes(x)), line);
+  }
+});
+
+test('a job post also gets an answer on years, English, place and permit', () => {
+  const conditions = (a, offer) => a.fit(offer).blocks.find(([title]) => title === a.t.cond_t)?.[1].split('\n');
+  assert.deepEqual(conditions(es, 'Node.js. Mínimo 4 años de experiencia. Inglés fluido. Remoto. Permiso de trabajo en vigor.'), [es.t.cond.years('4'), es.t.cond.english, es.t.cond.place, es.t.cond.permit]);
+  assert.deepEqual(conditions(en, 'Experience: 10+ years. On-site.'), ['They ask for 10 years of experience; I have more than 8.', en.t.cond.place]);
+  assert.equal(conditions(en, 'React'), undefined);
+  assert.deepEqual(en.fit('We are hybrid').text, []);
+  assert.match(es.fit('React').report, /anaizaguirre\.com\/$/);
+});
+
+test('a job post is told from a question', () => {
+  assert.ok(looksLikeOffer('Node.js, AWS, React, Docker'));
+  assert.ok(looksLikeOffer('Buscamos una persona con ganas. '.repeat(10)));
+  assert.ok(!looksLikeOffer('¿Has usado Node.js con AWS?'));
+});
+
+test('open questions get a useful answer', () => {
+  assert.match(es.ask('Háblame de ti').text[0], /ingeniera de software backend/);
+  assert.match(en.ask('Why should we hire you?').text[0], /event-driven/);
+  assert.match(es.ask('¿Cómo usas la IA?').text[0], /reviso y corrijo/);
+  assert.match(en.ask('What are your weaknesses?').text[0], /^Commercial experience with Python/);
+  assert.match(es.ask('¿Cómo trabajas en equipo?').text[0], /mentorizado/);
+  assert.match(es.ask('¿Cuál es tu salario?').text[0], /no incluye expectativas/);
 });
 
 test('each case belongs to a project and tells the same parts in both languages', () => {

@@ -9,7 +9,7 @@ async function openChat(page, path = '/') {
 }
 async function ask(page, text) { await page.locator('#q').fill(text); await page.keyboard.press('Enter'); }
 
-test('answers from the CV, filters, clears and closes', async ({ page }) => {
+test('answers from the CV, clears and closes', async ({ page }) => {
   await openChat(page);
   await expect(page.locator('#q')).toBeFocused();
   await ask(page, '¿Has usado RabbitMQ?');
@@ -17,20 +17,6 @@ test('answers from the CV, filters, clears and closes', async ({ page }) => {
   await page.locator('.acts a').last().click();
   await expect(page.locator('#autofi')).toHaveAttribute('open', '');
   await expect(page.locator('#chat')).toBeVisible();
-
-  await page.locator('[data-filter=proj]').click();
-  await expect(page.locator('[data-filter=proj]')).toHaveAttribute('aria-pressed', 'true');
-  await ask(page, 'Datadog');
-  await expect(last(page)).toContainText('Prueba con Todo el CV');
-
-  // Changing the filter repeats the question; pressing the same one does not.
-  await page.locator('[data-filter=exp]').click();
-  await expect(page.locator('.me').last()).toContainText('Datadog (Experiencia)');
-  await expect(last(page)).toContainText('Allergan');
-  const answers = await page.locator('.msg').count();
-  await page.locator('[data-filter=exp]').click();
-  expect(await page.locator('.msg').count()).toBe(answers);
-  await page.locator('.filters').click({ position: { x: 1, y: 1 } });
 
   const before = await page.locator('.msg').count();
   await ask(page, '   ');
@@ -66,7 +52,21 @@ test('compares a job post, and asks again when it cannot', async ({ page }) => {
   await ask(page, 'We need Node.js, AWS and Kafka. ' + 'Great team. '.repeat(50));
   await expect(last(page)).toContainText('Not in my CV');
   await expect(page.locator('.me').last()).toContainText('…');
-  await expect(page.locator('#q')).toHaveAttribute('placeholder', 'Type a question');
+  await expect(page.locator('#q')).toHaveAttribute('placeholder', 'Paste a job post or ask');
+  await expect(last(page)).toContainText('AWS: Allergan, Laureate');
+  await page.locator('.copy-it').click();
+  await expect(page.locator('#toast')).toHaveText('Report copied.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Ana Izaguirre and this role[^]*Not in my CV[^]*anaizaguirre\.com\/en\/$/);
+});
+
+test('a pasted job post is recognised without pressing anything first', async ({ page }) => {
+  await openChat(page);
+  await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined }); document.execCommand = () => false; });
+  await ask(page, 'Backend con 5 años de experiencia en Node.js, TypeScript, AWS y Python. Inglés alto. Híbrido.');
+  await expect(last(page)).toContainText('Piden 5 años de experiencia; tengo más de 8.');
+  await expect(last(page)).toContainText('Presencial en Zaragoza');
+  await page.locator('.copy-it').click();
+  await expect(page.locator('#toast')).toContainText('No se pudo copiar');
 });
 
 const speech = (page, { recognition = true, synthesis = true, startFails = false } = {}) => page.addInitScript((o) => {
@@ -130,7 +130,7 @@ test('reads an answer aloud, and stops', async ({ page }) => {
   const listen = page.locator('.say-it').first();
   await listen.click();
   await expect(listen).toHaveAttribute('aria-label', 'Stop reading');
-  expect(await page.evaluate(() => [window.said.lang, window.said.text.slice(0, 2)])).toEqual(['en-US', 'Hi']);
+  expect(await page.evaluate(() => [window.said.lang, window.said.text.slice(0, 2)])).toEqual(['en-US', 'Pa']);
   await listen.click();
   await expect(listen).toHaveAttribute('aria-label', 'Listen to answer');
   await page.evaluate(() => window.said.onerror({ error: 'canceled' }));

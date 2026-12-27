@@ -37,3 +37,21 @@ export function toast(text) {
     box.timer = setTimeout(() => { box.textContent = ''; }, 4000);
   }, 60);
 }
+
+/** Fallback for browsers or frames where the async clipboard is not allowed. */
+function copyWithSelection(text, near) {
+  const field = el('textarea', { class: 'sr' });
+  field.value = text;
+  near.after(field);
+  field.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch { /* reported as not copied */ }
+  field.remove();
+  near.focus();
+  return copied;
+}
+
+/** Copies the text and says whether it worked. */
+export async function copyText(text, near) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return copyWithSelection(text, near); }
+}

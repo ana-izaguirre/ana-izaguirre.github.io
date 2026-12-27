@@ -17,26 +17,41 @@ export function passages(lang) {
   const docs = [
     ...JOBS.map((job) => {
       const [impact, rows] = job[lang];
-      return { section: 'exp', to: job.id, title: `${job.co}, ${job.y}`, lines: [impact, ...rows.map((r) => `${r[1]} ${r[2]}`), job.tags.join(', ')] };
+      return { to: job.id, title: `${job.co}, ${job.y}`, lines: [impact, ...rows.map((r) => `${r[1]} ${r[2]}`), job.tags.join(', ')] };
     }),
-    ...PROJECTS.map((p) => ({ section: 'proj', to: p.id, title: `${p.id} (${t[p.kind ?? 'lab']})`, lines: [`${p[lang].p} ${p[lang].d}`, p[lang].l, p[lang].t, p[lang].st, p.tags.join(', ')] })),
-    ...CASES.map((c) => { const [title, parts] = c[lang]; return { section: 'proj', to: c.id, title: `${c.project}: ${title}`, lines: Object.values(parts) }; }),
-    ...Object.entries(SKILLS).map(([key, list]) => ({ section: 'skills', to: 'skills', title: t['tab_' + key], lines: [list.join(', ')] })),
-    { section: 'skills', to: 'skills', title: t.st2, lines: [t.st2p] },
-    { section: 'skills', to: 'skills', title: t.daily, lines: [t.dailyp] },
-    { section: 'skills', to: 'skills', title: t.ms, lines: [t.msp] },
-    { section: 'about', to: 'about', title: t.ab_h, lines: [t.ab_p, t.ab_gap] },
-    { section: 'about', to: 'about', title: t.edu_t, lines: [t.edu] },
-    { section: 'about', to: 'about', title: t.lng_t, lines: [t.lng] },
-    { section: 'about', to: 'contact', title: t.ct_h, lines: [t.ct_p] },
-    { section: 'about', to: 'cv', title: t.cvd_t, lines: [t.cvd] },
+    ...PROJECTS.map((p) => ({ to: p.id, title: `${p.id} (${t[p.kind ?? 'lab']})`, lines: [p[lang].p, p[lang].ev, p[lang].l, p[lang].t, p[lang].st, p.tags.join(', ')] })),
+    ...CASES.map((c) => { const [title, parts] = c[lang]; return { to: c.project, title: `${c.project}: ${title}`, lines: Object.values(parts) }; }),
+    ...Object.entries(SKILLS).map(([key, list]) => ({ to: 'skills', title: t['tab_' + key], lines: [list.join(', ')] })),
+    { to: 'skills', title: t.st2, lines: [t.st2p] },
+    { to: 'skills', title: t.daily, lines: [t.dailyp] },
+    { to: 'skills', title: t.ms, lines: [t.msp] },
+    { to: 'about', title: t.ab_h, lines: [t.ab_p, t.ab_gap] },
+    { to: 'about', title: t.edu_t, lines: [t.edu] },
+    { to: 'about', title: t.lng_t, lines: [t.lng] },
+    { to: 'contact', title: t.ct_h, lines: [t.ct_p] },
+    { to: 'cv', title: t.cvd_t, lines: [t.cvd] },
   ];
   // Projects are also typed as one word: LatinoMigra, TrainerFlow.
   const joined = (title) => title.replace(/(\w)-(?=\w)/g, '$1');
-  return docs.map((doc, i) => ({ ...doc, id: 'd' + i, lines: doc.lines.map((text) => ({ text })), text: [doc.title, joined(doc.title), ...doc.lines].join(' ') }));
+  return docs.map((doc, i) => ({ ...doc, id: 'd' + i, section: 'cv', lines: doc.lines.map((text) => ({ text })), text: [doc.title, joined(doc.title), ...doc.lines].join(' ') }));
 }
 
-/** The assistant for one language. Every answer is { text, blocks?, foot?, link?, keep? }. */
+const short = (company) => company.replace(/ \(.*| Data Labs.*| Education$/, '');
+/** Where she used a technology: the companies whose job, in either language, names it. */
+const companies = (pattern) => JOBS.filter((job) => pattern.test([...job.tags, JSON.stringify([job.es, job.en])].join('\n'))).map((job) => short(job.co));
+
+/** What a job post asks for besides technologies. */
+const CONDITIONS = {
+  english: /ingl[eé]s|\benglish\b/i,
+  place: /remot|h[ií]brid|hybrid|presencial|on-?site|in[- ]office/i,
+  permit: /permiso de trabajo|\bvisa(do)?\b|work permit|authori[sz]ed to work|right to work|eligible to work|sponsorship/i,
+};
+const YEARS = /(\d{1,2})\s*\+?\s*(?:años|years|yrs)[^.\n]{0,30}experien|experien[^.\n]{0,30}?(\d{1,2})\s*\+?\s*(?:años|years|yrs)/i;
+
+/** Long, or naming several technologies: a job post, not a question. */
+export const looksLikeOffer = (text) => text.length > 240 || TERMS.filter(([pattern]) => pattern.test(text)).length > 3;
+
+/** The assistant for one language. Every answer is { text, blocks?, foot?, link?, keep?, report? }. */
 export function createAssistant(lang) {
   const t = UI[lang];
   const docs = passages(lang);
@@ -44,9 +59,12 @@ export function createAssistant(lang) {
   const matches = (level, text) => TERMS.filter(([pattern, , l]) => l === level && pattern.test(text));
   const named = (level, text) => matches(level, text).map(([, name, , like]) => (like ? `${name} (${like})` : name));
 
-  function ask(question, filter = 'all') {
+  const chips = CHIPS.map((chip) => ({ key: chip.k, label: chip[lang], answer: chip.a ? { text: [chip.a[lang]], link: goTo(chip.to) } : { text: [t.fit_ask] } }));
+
+  function ask(question) {
     const text = question.slice(0, MAX_QUESTION);
-    const fact = filter === 'all' && FACTS.find((f) => f.ask.test(text));
+    const fact = FACTS.find((f) => f.ask.test(text));
+    if (fact?.chip) return chips.find((chip) => chip.key === fact.chip).answer;
     if (fact) return { text: [fact[lang]], link: goTo(fact.to) };
 
     const missing = named('n', text);
@@ -56,11 +74,11 @@ export function createAssistant(lang) {
 
     const bare = text.replace(GENERIC, ' ');
     const query = tokenize(bare).length ? bare : text;
-    const found = search(index, query, { limit: 6, cutoff: 0.3, sections: filter === 'all' ? undefined : [filter] }).hits;
+    const found = search(index, query, { limit: 6, cutoff: 0.3 }).hits;
     // A passage with the word you typed beats one that only has a synonym.
     const typed = found.filter((hit) => hit.matched.length > hit.synonyms.length);
     const hits = (typed.length ? typed : found).filter((hit, i, all) => hit.score >= all[0].score * 0.55).slice(0, 2);
-    if (!hits.length) return filter === 'all' ? { text: [t.none], link: write } : { text: [t.none_here] };
+    if (!hits.length) return { text: [t.none], link: write };
 
     const quoted = hits.map((hit) => docs.find((doc) => doc.id === hit.id));
     const [first] = quoted;
@@ -74,15 +92,27 @@ export function createAssistant(lang) {
     };
   }
 
-  /** Sorts a job post's technologies by evidence. It counts; it does not judge the fit. */
+  /** Sorts what a job post asks for by evidence. It counts; it does not judge the fit. */
   function fit(offer) {
     if (offer.length > MAX_OFFER) return { text: [t.fit_long(offer.length.toLocaleString(lang))], keep: true };
-    const groups = ['s', 'b', 'p', 'm', 'l', 't', 'n'].map((level) => [level, named(level, offer)]).filter(([, names]) => names.length);
-    if (!groups.length) return { text: [t.fit_none], link: write, keep: true };
-    const total = groups.reduce((sum, [, names]) => sum + names.length, 0);
-    return { text: [t.fit_count(total, named('s', offer).length)], blocks: groups.map(([level, names]) => [t['fit_' + level], names.join(', ')]), foot: t.fit_end, link: write };
+    const solid = matches('s', offer).map(([pattern, name]) => {
+      const where = companies(pattern);
+      return where.length ? `${name}: ${where.slice(0, 3).join(', ')}` : name;
+    });
+    const groups = ['b', 'p', 'm', 'l', 't', 'n'].map((level) => [level, named(level, offer)]).filter(([, names]) => names.length);
+    const years = offer.match(YEARS);
+    const conditions = [years && t.cond.years(years[1] ?? years[2]), ...Object.keys(CONDITIONS).map((key) => CONDITIONS[key].test(offer) && t.cond[key])].filter(Boolean);
+    const total = groups.reduce((sum, [, names]) => sum + names.length, solid.length);
+    if (!total && !conditions.length) return { text: [t.fit_none], link: write, keep: true };
+    const text = total ? [t.fit_count(total, solid.length)] : [];
+    const blocks = [
+      [t.fit_s, solid.join('\n')],
+      ...groups.map(([level, names]) => [t['fit_' + level], names.join(', ')]),
+      [t.cond_t, conditions.join('\n')],
+    ].filter(([, body]) => body);
+    const report = [t.rep_t, ...text, ...blocks.map(([title, body]) => `${title}\n${body}`), `${LINKS.mail}\nhttps://anaizaguirre.com${lang === 'en' ? '/en/' : '/'}`].join('\n\n');
+    return { text, blocks, foot: t.fit_end, link: write, report };
   }
 
-  const chips = CHIPS.map((chip) => ({ key: chip.k, label: chip[lang], answer: chip.a ? { text: [chip.a[lang]], link: goTo(chip.to) } : { text: [t.fit_ask] } }));
   return { ask, fit, chips, t };
 }

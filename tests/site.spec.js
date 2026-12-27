@@ -24,7 +24,8 @@ test('each language has its own page, and they point at each other', async ({ pa
   for (const [path, lang, h1] of [['/', 'es', 'Una mente curiosa.'], ['/en/', 'en', 'A curious mind.']]) {
     await visit(page, path);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await expect(page.locator('h1')).toContainText(h1);
+    await expect(page.locator('h1')).toHaveText('Ana Izaguirre, Software Engineer, Backend & AI');
+    await expect(page.locator('.headline')).toContainText(h1);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://anaizaguirre.com${path}`);
     await expect(page.locator('link[hreflang]')).toHaveCount(3);
     await expect(page).toHaveTitle(/^Ana Izaguirre/);
@@ -73,7 +74,7 @@ test('without a choice of theme, the system decides', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#F5F2FB');
   await page.locator('.bar [data-act=theme]').click();
-  await expect(page.locator('#toast')).toHaveText('Tema oscuro');
+  await expect(page.locator('.bar [data-act=theme]')).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light'); // the choice wins
 });
@@ -128,12 +129,6 @@ test('icon-only buttons show their name on keyboard focus', async ({ page }) => 
   await expect.poll(tip).toBe('visible');
 });
 
-test('a project leads to its technical case', async ({ page }) => {
-  await visit(page);
-  await page.locator('.links2 a[href="#case-mcp"]').click();
-  await expect(page.locator('#case-mcp')).toHaveAttribute('open', '');
-});
-
 test('works when storage is blocked', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }));
   await visit(page);
@@ -155,39 +150,21 @@ test('back to top appears away from the cover and returns to it', async ({ page 
   await expect(page.locator('.up')).toBeHidden();
 });
 
-test('skills tabs work with mouse and arrows', async ({ page }) => {
-  await visit(page);
-  await page.locator('#tab-cl').click();
-  await expect(page.locator('#p-cl')).toBeVisible();
-  await expect(page.locator('#p-be')).toBeHidden();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#tab-fe')).toBeFocused();
-  await page.keyboard.press('End');
-  await expect(page.locator('#p-ai')).toContainText('CUDA');
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#tab-be')).toBeFocused();
-  await page.keyboard.press('ArrowLeft');
-  await expect(page.locator('#tab-ai')).toBeFocused();
-  await page.keyboard.press('Home');
-  await page.keyboard.press('a');
-  await expect(page.locator('#p-be')).toBeVisible();
-});
-
 test('the signposts show their note by mouse, by click and hide it again', async ({ page }) => {
   await visit(page);
   await page.locator('.s1').hover();
   await expect(page.locator('#tip')).toBeVisible();
-  await page.locator('h1').hover();
+  await page.locator('.headline').hover();
   await expect(page.locator('#tip')).toBeHidden();
   await page.locator('.s2').focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#tip')).toContainText('LinkedIn');
+  await expect(page.locator('#tip')).toContainText('Honduras');
   await page.keyboard.press('Escape');
   await expect(page.locator('#tip')).toBeHidden();
   await page.locator('.s2').dispatchEvent('pointerenter', { pointerType: 'touch' });
   await expect(page.locator('#tip')).toBeHidden();
   await page.locator('.s2').click();
-  await page.locator('h1').click();
+  await page.locator('.headline').click();
   await expect(page.locator('#tip')).toBeHidden();
 });
 
@@ -195,13 +172,11 @@ test('copies the email and says so', async ({ page }) => {
   await visit(page);
   const button = page.locator('#contact [data-act=copy]');
   await button.click();
-  await expect(button).toHaveText('¡Email copiado!');
   await expect(page.locator('#toast')).toHaveText('¡Email copiado!');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('ana.izaguirrematamoros@gmail.com');
-  await expect(button).toHaveText('Copiar email');
 });
 
-for (const [how, expected] of [['true', '¡Email copiado!'], ['false', 'ana.izaguirrematamoros@gmail.com'], ['throw', 'ana.izaguirrematamoros@gmail.com']]) {
+for (const [how, expected] of [['true', '¡Email copiado!'], ['false', 'No se pudo copiar'], ['throw', 'No se pudo copiar']]) {
   test(`without the async clipboard, execCommand ${how} shows ${expected}`, async ({ page }) => {
     await page.addInitScript((mode) => {
       Object.defineProperty(navigator, 'clipboard', { value: undefined });
@@ -210,7 +185,7 @@ for (const [how, expected] of [['true', '¡Email copiado!'], ['false', 'ana.izag
     await visit(page);
     const button = page.locator('#contact [data-act=copy]');
     await button.click();
-    await expect(button).toHaveText(expected);
+    await expect(page.locator('#toast')).toContainText(expected);
     await expect(button).toBeFocused();
   });
 }
@@ -226,7 +201,7 @@ test('the tab title greets while the page is in the background', async ({ page }
 
 test('the 30-second summary opens, downloads the CV and closes', async ({ page }) => {
   await visit(page);
-  const opener = page.locator('.bar [data-open=tldr]');
+  const opener = page.locator('.cta [data-open=tldr]');
   await opener.click();
   await expect(page.locator('#tldr')).toContainText('Datadog');
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#tldr a[download]').click()]);
@@ -247,16 +222,43 @@ test('the 30-second summary opens, downloads the CV and closes', async ({ page }
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
+  test('the theme changes from the header, and Android cannot darken the light one', async ({ page }) => {
+    const client = await page.context().newCDPSession(page);
+    await client.send('Emulation.setAutoDarkModeOverride', { enabled: true });
+    await visit(page);
+    await page.locator('.bar [data-act=theme]').click();
+    await expect(page.locator('html')).toHaveCSS('color-scheme', /only/);
+    // The computed colour is right even when the browser repaints it, so look at a pixel.
+    const png = (await page.screenshot({ clip: { x: 4, y: 70, width: 1, height: 1 } })).toString('base64');
+    const [red] = await page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement('canvas').getContext('2d');
+      canvas.drawImage(image, 0, 0);
+      return canvas.getImageData(0, 0, 1, 1).data;
+    }, png);
+    expect(red).toBeGreaterThan(200);
+  });
+
+  test('back to top is there on a phone too', async ({ page }) => {
+    await visit(page);
+    await expect(page.locator('.up')).toBeHidden();
+    await page.locator('.dock a[href="#contact"]').click();
+    await page.locator('.up').click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  });
+
   test('the bottom bar goes to each section and back to the top', async ({ page }) => {
     await visit(page);
-    for (const id of ['contact', 'proj', 'skills', 'exp', 'top']) {
+    for (const id of ['contact', 'proj', 'exp', 'top']) {
       await page.locator(`.dock a[href="#${id}"]`).click();
       await expect(page.locator('.dock [aria-current]')).toHaveAttribute('href', `#${id}`);
     }
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
 
-  test('the menu traps focus, navigates and leads to the summary', async ({ page }) => {
+  test('the menu traps focus, navigates and turns the lights off', async ({ page }) => {
     await visit(page);
     await page.locator('[data-open=menu]').click();
     for (let i = 0; i < 12; i++) {
@@ -267,19 +269,18 @@ test.describe('on a phone', () => {
     await expect(page.locator('#menu')).toBeHidden();
     await expect(page.locator('#h-about')).toBeInViewport();
     await page.locator('[data-open=menu]').click();
-    await page.locator('#menu [data-open=tldr]').click();
-    await expect(page.locator('#menu')).toBeHidden();
-    await expect(page.locator('#tldr')).toBeVisible();
+    await page.locator('#menu [data-act=lights]').click();
+    await expect(page.locator('.flies')).toHaveCSS('opacity', '0');
   });
 
   test('the assistant is modal and closes when it sends you to a section', async ({ page }) => {
     await visit(page);
-    await page.locator('.fab').click();
+    await page.locator('.dock [data-open=chat]').click();
     await page.locator('.sug button').nth(1).click();
     expect(await page.evaluate(() => document.querySelector('#chat').matches(':modal'))).toBe(true);
     await page.locator('.acts a').click();
     await expect(page.locator('#chat')).toBeHidden();
-    await expect(page.locator('#h-skills')).toBeInViewport();
+    await expect(page.locator('#h-exp')).toBeInViewport();
   });
 });
 
@@ -288,7 +289,7 @@ test.describe('without JavaScript', () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('http://127.0.0.1:8000/');
-    await expect(page.locator('#p-ai')).toBeVisible();
+    await expect(page.locator('.rows')).toBeVisible();
     await page.locator('#intel summary').click();
     await expect(page.locator('#intel .open')).toBeVisible();
     await context.close();
@@ -300,10 +301,10 @@ test('on paper: name, addresses and the whole journey, without controls', async 
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('main > .on-paper')).toContainText('ana.izaguirrematamoros@gmail.com');
   for (const hidden of ['.bar', '.fab', '.flies', '.lights', '#chat']) await expect(page.locator(hidden)).toBeHidden();
-  await expect(page.locator('#p-ai')).toBeVisible();
+  await expect(page.locator('.rows')).toBeVisible();
   await expect(page.locator('#intel .open')).toBeVisible();
   await page.emulateMedia({ media: 'screen' });
-  await page.locator('.bar [data-open=tldr]').click();
+  await page.locator('.cta [data-open=tldr]').click();
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('#tldr .on-paper')).toContainText('linkedin.com/in/ana-izaguirre');
   await expect(page.locator('main')).toBeHidden();

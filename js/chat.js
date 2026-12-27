@@ -1,7 +1,7 @@
 // The assistant's window: turns answers from answer.js into bubbles and wires
-// the form, the filters and the voice controls.
-import { createAssistant } from './answer.js';
-import { $, $$, el, icon } from './dom.js';
+// the form and the voice controls.
+import { createAssistant, looksLikeOffer } from './answer.js';
+import { $, $$, copyText, el, icon, toast } from './dom.js';
 import { createDictation, createReader } from './voice.js';
 
 const SPEAKER = 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11';
@@ -14,9 +14,7 @@ const field = $('#q');
 const mic = $('#mic');
 const status = (text) => { $('#mic-status').textContent = text; };
 
-let filter = 'all';
 let matching = false; // waiting for a job post instead of a question
-let asked = ''; // the last question, repeated when the filter changes
 let bubbles = 0;
 
 const reader = createReader(lang, (id) => {
@@ -43,7 +41,13 @@ function mine(text) {
   log.append(el('div', { class: 'msg me', tabindex: 0 }, el('span', { class: 'sr' }, t.c_you), el('p', {}, shown)));
 }
 
-function reply({ text, blocks = [], foot, link }) {
+function copyButton(report) {
+  const button = el('button', { type: 'button', class: 'copy-it' }, t.rep_copy);
+  button.addEventListener('click', async () => toast(await copyText(report, button) ? t.rep_done : t.rep_fail));
+  return button;
+}
+
+function reply({ text, blocks = [], foot, link, report }) {
   const id = String(++bubbles);
   const listen = el('button', { type: 'button', class: 'ico say-it', 'data-id': id, 'aria-label': t.c_listen }, icon(SPEAKER));
   listen.addEventListener('click', () => reader.toggle(id, [...text, ...blocks.flat(), foot].filter(Boolean).join('. ')));
@@ -52,7 +56,7 @@ function reply({ text, blocks = [], foot, link }) {
     ...text.map((line) => el('p', {}, line)),
     ...blocks.map(([title, body]) => el('p', {}, el('b', {}, title), body)),
     foot ? el('p', { class: 'small' }, foot) : null,
-    el('div', { class: 'acts' }, link ? el('a', { href: link.href }, t[link.label]) : null, listen));
+    el('div', { class: 'acts' }, report ? copyButton(report) : null, link ? el('a', { href: link.href }, t[link.label]) : null, listen));
   log.append(bubble);
   log.scrollTop = bubble.offsetTop - log.offsetTop - 60; // the question stays in sight
 }
@@ -68,7 +72,6 @@ function suggestions() {
   for (const chip of chips) {
     const button = el('button', { type: 'button' }, chip.label);
     button.addEventListener('click', () => {
-      asked = '';
       mine(chip.label);
       setMatching(chip.key === 'fit');
       reply(chip.answer);
@@ -83,7 +86,6 @@ function reset() {
   reader.stop();
   dictation.stop();
   status('');
-  asked = '';
   log.replaceChildren();
   setMatching(false);
   reply({ text: [t.c_hi] });
@@ -104,8 +106,7 @@ $('form', dialog).addEventListener('submit', (event) => {
   field.value = '';
   resize();
   mine(text);
-  asked = matching ? '' : text;
-  const answer = matching ? fit(text) : ask(text, filter);
+  const answer = matching || looksLikeOffer(text) ? fit(text) : ask(text);
   reply(answer);
   if (!answer.keep) setMatching(false);
 });
@@ -114,12 +115,6 @@ field.addEventListener('keydown', (event) => {
   if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
   event.preventDefault();
   $('form', dialog).requestSubmit();
-});
-$('.filters', dialog).addEventListener('click', ({ target }) => {
-  if (!target.dataset.filter || target.dataset.filter === filter) return;
-  filter = target.dataset.filter;
-  for (const button of $$('[data-filter]')) button.setAttribute('aria-pressed', button === target);
-  if (asked) { mine(`${asked} (${target.textContent})`); reply(ask(asked, filter)); }
 });
 $('[data-act=clear]').addEventListener('click', () => { reset(); field.focus(); });
 mic.addEventListener('click', () => { reader.stop(); dictation.toggle(); });
