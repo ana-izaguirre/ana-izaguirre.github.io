@@ -6,7 +6,7 @@ En línea: [anaizaguirre.com](https://anaizaguirre.com/) y [anaizaguirre.com/en]
 
 ## Qué mirar
 
-- **Un asistente que no puede inventar.** Busca en el CV dentro del navegador y lo cita. Si pegas una vacante, ordena las tecnologías según la evidencia, sin dar una nota.
+- **Un asistente para quien contrata.** Pega una vacante: dice qué tecnologías ha usado Ana en el trabajo y en qué empresa, cuáles faltan, y permite copiar el resultado como informe. Funciona en el navegador y solo cita el CV, así que no puede inventar.
 - **Trabajo, proyectos y aprendizaje, por separado.** Los puestos se leen como contexto, decisión y resultado. Los proyectos personales y académicos dicen qué funciona hoy, y tres se abren en casos técnicos.
 - **Completa sin JavaScript.** Todo el contenido está en el HTML; el asistente se carga al abrirlo.
 - **Un solo archivo de contenido.** `js/content.js` alimenta los dos idiomas, el asistente y los datos estructurados.
@@ -19,7 +19,7 @@ Las visitas se miden de forma agregada con Cloudflare Web Analytics, que no guar
 
 ## Calidad
 
-Playwright, axe-core sin errores, Lighthouse 100 en escritorio y 99-100 en móvil, y cobertura del 100 % del JavaScript.
+Playwright, axe-core sin errores, Lighthouse 100 en móvil y escritorio, y cobertura del 100 % del JavaScript.
 
 ```bash
 npm ci && npx playwright install --with-deps chromium

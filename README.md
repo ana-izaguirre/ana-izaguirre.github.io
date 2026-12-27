@@ -9,8 +9,8 @@ Live at [anaizaguirre.com](https://anaizaguirre.com/) and [anaizaguirre.com/en](
 
 ## Worth a look
 
-- **An assistant that cannot invent.** It searches the CV inside the browser and quotes it. Paste a job post and it sorts the technologies by evidence, without a score.
-- **Work, projects and learning, kept apart.** Jobs read as context, decision and result. Personal and academic projects say what works today, and three of them open into technical cases.
+- **An assistant for whoever is hiring.** Paste a job post: it says which technologies Ana has used at work and at which company, which are missing, and copies the result as a report. It runs in the browser and only quotes the CV, so it cannot invent.
+- **Work, projects and learning, kept apart.** Jobs read as context, decision and result. Personal and academic projects say what works today.
 - **Complete without JavaScript.** All content is in the HTML; scripts only add behaviour, and the assistant loads when first opened.
 - **One content file.** `js/content.js` feeds both languages, the assistant and the structured data.
 
@@ -24,7 +24,7 @@ Visits are measured in aggregate with Cloudflare Web Analytics, which stores not
 
 - **Playwright:** what visitors do, and layout from 320 to 1440 px.
 - **axe-core:** no violations, in both themes and languages.
-- **Lighthouse:** 100 on desktop. On mobile, 100 in accessibility, best practices and SEO, and 99 in performance on the uncompressed test server.
+- **Lighthouse:** 100 in every category, mobile and desktop.
 - **V8 coverage:** 100% of the page's JavaScript.
 
 ```bash
