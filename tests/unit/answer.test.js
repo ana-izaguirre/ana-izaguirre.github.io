@@ -32,11 +32,11 @@ test('asking for the CV links to the file in the right language', () => {
 });
 
 test('the matcher sorts technologies by real level', () => {
-  const { text, blocks } = es.fit('Node.js, TypeScript, AWS, SonarQube. Java y PHP. PostgreSQL. Python. C++. Kafka. Terraform.');
+  const { text, blocks } = es.fit('Node.js, TypeScript, AWS, SonarQube. Java y PHP. PostgreSQL. SQLite. Python. C++. Kafka. Terraform.');
   assert.deepEqual(Object.fromEntries(blocks), {
-    [es.t.fit_s]: 'Node.js: Allergan, Intel, AutoFi\nTypeScript: Allergan, Intel, AutoFi\nAWS: Allergan, Laureate\nSonarQube: Intel, AutoFi', [es.t.fit_b]: 'Java, PHP', [es.t.fit_m]: 'C++', [es.t.fit_p]: 'PostgreSQL', [es.t.fit_l]: 'Python', [es.t.fit_t]: 'Kafka (RabbitMQ, SNS/SQS)', [es.t.fit_n]: 'Terraform',
+    [es.t.fit_s]: 'Node.js: Allergan, Intel, AutoFi\nTypeScript: Allergan, Intel, AutoFi\nAWS: Allergan, Laureate\nPostgreSQL: Allergan\nSonarQube: Intel, AutoFi', [es.t.fit_b]: 'Java, PHP', [es.t.fit_m]: 'C++', [es.t.fit_p]: 'SQLite', [es.t.fit_l]: 'Python', [es.t.fit_t]: 'Kafka (RabbitMQ, SNS/SQS)', [es.t.fit_n]: 'Terraform',
   });
-  assert.equal(text[0], 'Reconozco 11 tecnologías; 4 con experiencia profesional demostrada.');
+  assert.equal(text[0], 'Reconozco 12 tecnologías; 5 con experiencia profesional demostrada.');
 });
 
 test('the matcher counts evidence and never rates the fit', () => {
@@ -96,13 +96,15 @@ test('work authorization and place of work are plain, and never read as pending'
 });
 
 test('it presents a software engineer, with AI as growth', () => {
-  assert.match(es.ask('¿Eres Tech Lead?').text[0], /Soy Software Engineer/);
+  assert.match(es.ask('¿Eres Tech Lead?').text[0], /Soy ingeniera full stack/);
+  assert.match(es.ask('¿Haces frontend?').text[0], /Angular.*React/);
+  assert.match(en.ask('Are you full-stack?').text[0], /^Yes, I’m full stack/);
   assert.match(en.ask('Have you been a team manager?').text[0], /not looking for a management role/);
   assert.match(es.ask('¿Tienes experiencia con IA?').text[0], /No tengo experiencia comercial en machine learning/);
   assert.match(en.ask('What is your English level?').text[0], /B2\+/);
   assert.match(en.ask('How many years of experience do you have?').text[0], /More than 8 years/);
   assert.match(es.ask('¿Por qué dejaste Allergan?').text[0], /reducción de plantilla/);
-  assert.match(es.ask('¿Sabes PostgreSQL?').foot, /proyectos personales/);
+  assert.match(es.ask('¿Sabes SQLite?').foot, /proyectos personales/);
 });
 
 test('projects are found however their name is written', () => {
@@ -113,7 +115,7 @@ test('projects are found however their name is written', () => {
 test('every technology called professional is shown in a job', () => {
   // The words of the offer matcher against the tags of the jobs, so a level cannot drift from its evidence.
   const evidence = JSON.stringify(JOBS);
-  const claimed = en.fit('Node.js TypeScript GraphQL Express Lambda SQS RabbitMQ DynamoDB MongoDB React Angular Docker Kubernetes "GitHub Actions" Datadog Jest Cypress SonarQube').blocks[0];
+  const claimed = en.fit('Node.js TypeScript GraphQL Express Lambda SQS RabbitMQ DynamoDB MongoDB PostgreSQL MySQL React Angular Docker Kubernetes "GitHub Actions" Datadog Jest Cypress SonarQube').blocks[0];
   assert.equal(claimed[0], en.t.fit_s);
   for (const line of claimed[1].split('\n')) {
     assert.match(line, /: \S/, line); // each one names at least one company
@@ -137,7 +139,7 @@ test('a job post is told from a question', () => {
 });
 
 test('open questions get a useful answer', () => {
-  assert.match(es.ask('Háblame de ti').text[0], /ingeniera de software backend/);
+  assert.match(es.ask('Háblame de ti').text[0], /ingeniera full stack/);
   assert.match(en.ask('Why should we hire you?').text[0], /event-driven/);
   assert.match(es.ask('¿Cómo usas la IA?').text[0], /reviso y corrijo/);
   assert.match(en.ask('What are your weaknesses?').text[0], /^Commercial experience with Python/);

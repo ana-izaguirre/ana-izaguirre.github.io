@@ -35,10 +35,10 @@ test('no page or CV claims what the projects do not offer', () => {
 
 test('pages and CVs agree on who she is and how she can work', () => {
   for (const [file, ...facts] of [
-    ['index.html', /Backend &amp; AI/, /autorización para trabajar en España/, /B2\+/, /resencial en Zaragoza, híbrido o remoto/],
-    ['en/index.html', /Backend &amp; AI/, /authorized to work in Spain/, /B2\+/, /[Oo]n site in Zaragoza, hybrid or remote/],
-    ['tools/cv/es.html', /Backend &amp; AI/, /autorización para trabajar en España/, /B2\+/, /presencial en Zaragoza, híbrido o remoto/],
-    ['tools/cv/en.html', /Backend &amp; AI/, /authorized to work in Spain/, /B2\+/, /on site in Zaragoza, hybrid or remote/],
+    ['index.html', /Full Stack Engineer[,|\s]+Backend &amp; AI/, /autorización para trabajar en España/, /B2\+/, /resencial en Zaragoza, híbrido o remoto/],
+    ['en/index.html', /Full Stack Engineer[,|\s]+Backend &amp; AI/, /authorized to work in Spain/, /B2\+/, /[Oo]n site in Zaragoza, hybrid or remote/],
+    ['tools/cv/es.html', /Full Stack Engineer[,|\s]+Backend &amp; AI/, /autorización para trabajar en España/, /B2\+/, /presencial en Zaragoza, híbrido o remoto/],
+    ['tools/cv/en.html', /Full Stack Engineer[,|\s]+Backend &amp; AI/, /authorized to work in Spain/, /B2\+/, /on site in Zaragoza, hybrid or remote/],
   ]) for (const fact of facts) assert.match(readFileSync(file, 'utf8'), fact, file);
 });
 

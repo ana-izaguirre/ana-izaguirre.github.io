@@ -12,7 +12,7 @@ for (const width of [320, 360, 390, 430, 700, 768, 1024, 1100, 1440]) {
         document.querySelectorAll('details').forEach((d) => { d.open = true; });
         const out = [...document.querySelectorAll('main *, .bar *, .dock *')].filter((e) => {
           const r = e.getBoundingClientRect();
-          return r.width && !e.closest('.flies, .portrait, .signs, .sr') && (r.right > innerWidth + 1 || r.left < -1);
+          return r.width && !e.closest('.flies, .portrait, .sr') && (r.right > innerWidth + 1 || r.left < -1);
         });
         return [document.documentElement.scrollWidth - innerWidth, out.map((e) => e.outerHTML.slice(0, 60))];
       });
@@ -41,7 +41,7 @@ test('fits on the smallest phone even before the web fonts arrive', async ({ pag
   for (const [width, path] of [[320, '/'], [320, '/en/'], [360, '/'], [360, '/en/']]) {
     await page.setViewportSize({ width, height: 740 });
     await page.goto(path);
-    const out = await page.$$eval('.bar *, .dock *, .headline span', (nodes) => nodes.filter((n) => n.getBoundingClientRect().right > innerWidth).map((n) => n.outerHTML.slice(0, 60)));
+    const out = await page.$$eval('.bar *, .dock *, h1', (nodes) => nodes.filter((n) => n.getBoundingClientRect().right > innerWidth).map((n) => n.outerHTML.slice(0, 60)));
     expect(out).toEqual([]);
   }
 });

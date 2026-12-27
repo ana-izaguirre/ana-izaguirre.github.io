@@ -29,7 +29,7 @@ reviewer reading the source is a bug.
 6. **The page stands on its own.** All content is in the HTML; scripts only add
    behaviour. Nothing may shift when they arrive; `tests/layout.spec.js`
    guards this.
-7. **Each claim at its real level.** She is a Software Engineer, Backend & AI:
+7. **Each claim at its real level.** She is a Full Stack Engineer, Backend & AI:
    not a junior, and not a Tech Lead. Jobs, personal projects (PoC / Lab),
    academic work and current learning stay apart. Python and AI are growth, not
    commercial experience. A technology counts as professional only if a job in

@@ -29,7 +29,7 @@ bulb that looked like it and only turned the fireflies off.
 
 ## Out of scope
 
-Palette, portrait, headline, CVs, professional facts.
+Palette, portrait, CVs, professional facts.
 
 ## Risks
 
@@ -40,3 +40,12 @@ a mouse or keyboard. The main action keeps its text.
 
 No text defined and unused. Main action on the first screen at 360×640. A light
 pixel under Android's automatic dark mode. axe, coverage and Lighthouse as before.
+
+## Later, from Ana
+
+The slogan and the Honduras and Zaragoza signposts are gone: name and role lead the
+page. PostgreSQL (Allergan) and MySQL (Intel) are professional experience, on the
+pages, in both CVs and in the assistant.
+
+The title is now Full Stack Engineer, Backend & AI, everywhere. The previous one,
+Software Engineer, Backend & AI, hid the frontend work at Intel, AutoFi and Laureate.
