@@ -19,7 +19,7 @@ const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${[d].flat().ma
 const brand = (d) => `<svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICON = {
   right: line('M5 12h14M13 6l6 6-6 6'), up: line('M12 19V5M6 11l6-6 6 6'), file: line(['M14 3H6v18h12V7zM14 3v4h4', 'M12 10v7M9 14l3 3 3-3']),
-  close: line('M6 6l12 12M18 6L6 18'), menu: line('M4 7h16M4 12h16M4 17h16'), heart: line('M12 20S4 14.500 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 5.500-8 11-8 11z'),
+  close: line('M6 6l12 12M18 6L6 18'), menu: line('M4 7h16M4 12h16M4 17h16'),
   chat: line('M4 5h16v11H11l-5 4v-4H4zM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01'),
   bulb: line('M9 18h6M10 21h4M8.500 15A6.500 6.500 0 1 1 15.500 15c-.6.500-.9 1.200-.9 2H9.400c0-.8-.3-1.500-.9-2z'),
   sun: line(['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400']),
@@ -151,13 +151,10 @@ ${cvLink('ico cv', ICON.file, t.cv_label)}
 ${printed}
 <section class="hero" id="top" aria-labelledby="h1"><div class="flies" aria-hidden="true">${flies}</div><div class="wrap">
 <div class="copy">
-<h1 id="h1" class="eyebrow"><span class="sr">Ana Izaguirre, </span>${esc(t.role_h)}</h1>
-<p class="headline"><span class="u">${t.h1a}</span> <span>${t.h1b}</span> <span>${t.h1c}</span></p>
+<h1 id="h1"><span class="sr">Ana Izaguirre, </span>${esc(t.role_h)}</h1>
 <p class="sub">${esc(t.sub)}</p>
 <p class="avail">${t.av}</p>
 <div class="cta"><a class="btn big" href="#contact">${t.talk}</a><button class="btn big ghost" data-open="tldr">${t.tldr}</button><span class="social">${social}</span></div>
-<div class="signs">${['Honduras', 'Zaragoza'].map((place, i) => `<button class="sign s${i + 1}" aria-expanded="false" aria-controls="tip">${place}${ICON.heart}</button>`).join('')}
-<p id="tip" hidden>${esc(t.sign_tip)}</p></div>
 </div>
 <div class="portrait"><span class="halo" aria-hidden="true"></span><picture><source type="image/avif" srcset="${srcset('avif')}" sizes="${sizes}"><img src="/img/ana-560.webp" srcset="${srcset('webp')}" sizes="${sizes}" width="1120" height="1125" fetchpriority="high" alt="${esc(t.portrait)}"></picture></div>
 </div>${lights('lights')}</section>

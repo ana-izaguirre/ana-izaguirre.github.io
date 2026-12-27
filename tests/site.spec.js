@@ -21,11 +21,10 @@ test('has no errors, one h1 and no external requests', async ({ page }) => {
 });
 
 test('each language has its own page, and they point at each other', async ({ page }) => {
-  for (const [path, lang, h1] of [['/', 'es', 'Una mente curiosa.'], ['/en/', 'en', 'A curious mind.']]) {
+  for (const [path, lang] of [['/', 'es'], ['/en/', 'en']]) {
     await visit(page, path);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator('h1')).toHaveText('Ana Izaguirre, Software Engineer, Backend & AI');
-    await expect(page.locator('.headline')).toContainText(h1);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://anaizaguirre.com${path}`);
     await expect(page.locator('link[hreflang]')).toHaveCount(3);
     await expect(page).toHaveTitle(/^Ana Izaguirre/);
@@ -148,24 +147,6 @@ test('back to top appears away from the cover and returns to it', async ({ page 
   await page.locator('.up').click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await expect(page.locator('.up')).toBeHidden();
-});
-
-test('the signposts show their note by mouse, by click and hide it again', async ({ page }) => {
-  await visit(page);
-  await page.locator('.s1').hover();
-  await expect(page.locator('#tip')).toBeVisible();
-  await page.locator('.headline').hover();
-  await expect(page.locator('#tip')).toBeHidden();
-  await page.locator('.s2').focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#tip')).toContainText('Honduras');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#tip')).toBeHidden();
-  await page.locator('.s2').dispatchEvent('pointerenter', { pointerType: 'touch' });
-  await expect(page.locator('#tip')).toBeHidden();
-  await page.locator('.s2').click();
-  await page.locator('.headline').click();
-  await expect(page.locator('#tip')).toBeHidden();
 });
 
 test('copies the email and says so', async ({ page }) => {

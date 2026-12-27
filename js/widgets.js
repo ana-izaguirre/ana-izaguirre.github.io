@@ -1,5 +1,5 @@
-// The small interactive pieces: copy email, download the CV, signposts
-// and the title that greets when the tab goes to the background.
+// The small interactive pieces: copy email, download the CV, and the title that
+// greets when the tab goes to the background.
 import { $, $$, copyText, el, toast } from './dom.js';
 
 async function copyEmail(button) {
@@ -30,21 +30,6 @@ async function downloadCv(event) {
   link.ariaBusy = null;
 }
 
-function initSigns() {
-  const box = $('.signs');
-  const show = (visible) => {
-    $('#tip').hidden = !visible;
-    for (const sign of $$('.sign')) sign.setAttribute('aria-expanded', visible);
-  };
-  for (const sign of $$('.sign')) {
-    sign.addEventListener('click', () => show(true));
-    sign.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') show(true); });
-  }
-  box.addEventListener('pointerleave', () => show(false));
-  document.addEventListener('click', (event) => { if (!box.contains(event.target)) show(false); });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') show(false); });
-}
-
 function initTitle() {
   const { title } = document;
   document.addEventListener('visibilitychange', () => {
@@ -55,6 +40,5 @@ function initTitle() {
 export function initWidgets() {
   for (const button of $$('[data-act=copy]')) button.addEventListener('click', () => copyEmail(button));
   for (const link of $$('a[download]')) link.addEventListener('click', downloadCv);
-  initSigns();
   initTitle();
 }

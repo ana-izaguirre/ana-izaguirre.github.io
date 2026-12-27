@@ -7,16 +7,16 @@ export const LINKS = { mail: 'ana.izaguirrematamoros@gmail.com', in: 'https://ww
 export const UI = {
  es: {
   av: 'Disponible ya. Presencial en Zaragoza, híbrido o remoto.', ask: 'Preguntar', cond_t: 'Condiciones', cond: { years: (n) => `Piden ${n} años de experiencia; tengo más de 8.`, english: 'Inglés profesional, B2+. Más de 6 años con equipos de Estados Unidos.', place: 'Presencial en Zaragoza, híbrido o remoto.', permit: 'Tengo autorización para trabajar en España.' }, rep_t: 'Ana Izaguirre y esta vacante', rep_copy: 'Copiar informe', rep_done: 'Informe copiado.', rep_fail: 'No se pudo copiar. Selecciona el texto y cópialo a mano.', sk_learn: 'Aprendiendo', sk_daily: 'IA a diario', sk_ms: 'Máster',
-  role_h: 'Software Engineer, Backend & AI', title: 'Ana Izaguirre | Ingeniera de software backend en Zaragoza', desc: 'Ingeniera de software backend en Zaragoza, con más de 8 años en Node.js, TypeScript, GraphQL y AWS. Presencial, híbrido o remoto. Mira mi experiencia y descarga mi CV.', away: '👋 ¿Hablamos de tu vacante?', og_alt: 'Ana Izaguirre, Software Engineer, Backend & AI. Una mente curiosa.', job: 'Software Engineer',
+  role_h: 'Software Engineer, Backend & AI', title: 'Ana Izaguirre | Ingeniera de software backend en Zaragoza', desc: 'Ingeniera de software backend en Zaragoza, con más de 8 años en Node.js, TypeScript, GraphQL y AWS. Presencial, híbrido o remoto. Mira mi experiencia y descarga mi CV.', away: '👋 ¿Hablamos de tu vacante?', og_alt: 'Ana Izaguirre, Software Engineer, Backend & AI', job: 'Software Engineer',
   daily: 'En el día a día', dailyp: 'Claude Code y OpenCode: escribo la especificación, dirijo al agente y reviso lo que propone.', dl_busy: 'Descargando…', dl_done: 'CV descargado en español.', dl_err: 'No se pudo descargar el CV. Vuelve a intentarlo o escríbeme y te lo envío.', q_empty: 'Escribe una pregunta primero.', nf_t: 'Esta página no existe', nf_p: 'Puede que el enlace sea antiguo.', nf_a: 'Ir al inicio',
   edu_t: 'Formación', edu: 'Máster en Computación de Altas Prestaciones, Universidade da Coruña (terminado en septiembre de 2026). Licenciatura en Ciencias de la Computación, UNAH (2010–2015).', lng_t: 'Idiomas', lng: 'Español nativo. Inglés profesional (B2+): más de 6 años con equipos de ingeniería de Estados Unidos. Portugués básico.', cvd_t: 'CV en PDF', cvd: 'Puedes descargar mi CV en PDF. Si la descarga falla, escríbeme y te lo envío.', cvd_a: 'Descargar CV',
-  h1a: 'Una mente curiosa.', h1b: 'Construyo sistemas.', h1c: 'Exploro lo que viene.',
+
   skip: 'Saltar al contenido principal', nav_exp: 'Experiencia', nav_proj: 'Proyectos', nav_about: 'Sobre mí', nav_contact: 'Contacto', nav_main: 'Principal', nav_quick: 'Saltos rápidos',
   chip_skills: 'Skills', tldr: 'Resumen 30s', theme: 'Tema oscuro', lang: 'ES / EN: switch to English', cv_label: 'CV: descargar en PDF', menu: 'Abrir menú', menu_t: 'Menú', close: 'Cerrar',
   sub: 'Más de 8 años en backend y sistemas distribuidos. Ahora también explorando Python e IA aplicada.',
   talk: 'Hablemos',
   portrait: 'Retrato ilustrado de Ana Izaguirre: pelo largo oscuro, gafas redondas y chaqueta vaquera',
-  sign_tip: 'De Honduras a Zaragoza, donde vivo y trabajo.',
+
   exp_h: 'Experiencia', ctx: 'Contexto', dec: 'Decisión', res: 'Resultado',
   proj_h: 'Proyectos', proj_p: 'Personales y académicos, aparte de mi experiencia profesional.', lab: 'PoC / Lab', thesis: 'Académico', repo: 'Repositorio', demo: 'Demo',
   sk_h: 'Skills', tab_be: 'Backend', tab_cl: 'Cloud y datos', tab_fe: 'Frontend',
@@ -36,16 +36,16 @@ export const UI = {
  },
  en: {
   av: 'Available now. On site in Zaragoza, hybrid or remote.', ask: 'Ask', cond_t: 'Conditions', cond: { years: (n) => `They ask for ${n} years of experience; I have more than 8.`, english: 'Professional English, B2+. More than 6 years with US teams.', place: 'On site in Zaragoza, hybrid or remote.', permit: 'I’m authorized to work in Spain.' }, rep_t: 'Ana Izaguirre and this role', rep_copy: 'Copy report', rep_done: 'Report copied.', rep_fail: 'Couldn’t copy. Select the text and copy it by hand.', sk_learn: 'Learning', sk_daily: 'AI every day', sk_ms: 'Master’s',
-  role_h: 'Software Engineer, Backend & AI', title: 'Ana Izaguirre | Backend Software Engineer in Zaragoza', desc: 'Backend software engineer in Zaragoza, Spain. 8+ years with Node.js, TypeScript, GraphQL and AWS. On site, hybrid or remote. See my experience and download my CV.', away: '👋 Shall we talk about your role?', og_alt: 'Ana Izaguirre, Software Engineer, Backend & AI. A curious mind.', job: 'Software Engineer',
+  role_h: 'Software Engineer, Backend & AI', title: 'Ana Izaguirre | Backend Software Engineer in Zaragoza', desc: 'Backend software engineer in Zaragoza, Spain. 8+ years with Node.js, TypeScript, GraphQL and AWS. On site, hybrid or remote. See my experience and download my CV.', away: '👋 Shall we talk about your role?', og_alt: 'Ana Izaguirre, Software Engineer, Backend & AI', job: 'Software Engineer',
   daily: 'Day to day', dailyp: 'Claude Code and OpenCode: I write the specification, direct the agent and review what it proposes.', dl_busy: 'Downloading…', dl_done: 'English CV downloaded.', dl_err: 'The CV could not be downloaded. Try again, or email me and I’ll send it.', q_empty: 'Type a question first.', nf_t: 'This page doesn’t exist', nf_p: 'The link may be old.', nf_a: 'Go to the home page',
   edu_t: 'Education', edu: 'Master’s in High Performance Computing, Universidade da Coruña (completed in September 2026). Bachelor’s in Computer Science, UNAH (2010–2015).', lng_t: 'Languages', lng: 'Native Spanish. Professional English (B2+): 6+ years with US engineering teams. Basic Portuguese.', cvd_t: 'CV as PDF', cvd: 'You can download my CV as a PDF. If the download fails, email me and I’ll send it.', cvd_a: 'Download CV',
-  h1a: 'A curious mind.', h1b: 'Building systems.', h1c: 'Exploring what’s next.',
+
   skip: 'Skip to main content', nav_exp: 'Experience', nav_proj: 'Projects', nav_about: 'About me', nav_contact: 'Contact', nav_main: 'Main', nav_quick: 'Quick jumps',
   chip_skills: 'Skills', tldr: '30s summary', theme: 'Dark theme', lang: 'ES / EN: cambiar a español', cv_label: 'CV: download as PDF', menu: 'Open menu', menu_t: 'Menu', close: 'Close',
   sub: '8+ years in backend and distributed systems. Now also exploring Python and applied AI.',
   talk: 'Let’s talk',
   portrait: 'Illustrated portrait of Ana Izaguirre: long dark hair, round glasses and a denim jacket',
-  sign_tip: 'From Honduras to Zaragoza, where I live and work.',
+
   exp_h: 'Experience', ctx: 'Context', dec: 'Decision', res: 'Result',
   proj_h: 'Projects', proj_p: 'Personal and academic, apart from my professional experience.', lab: 'PoC / Lab', thesis: 'Academic', repo: 'Repository', demo: 'Demo',
   sk_h: 'Skills', tab_be: 'Backend', tab_cl: 'Cloud and data', tab_fe: 'Frontend',
@@ -65,7 +65,7 @@ export const UI = {
  } };
 
 export const JOBS = [
- { id: 'allergan', y: '2024–2025', co: 'Allergan Data Labs (AbbVie)', role: 'Senior Backend Engineer', tags: ['Node.js', 'TypeScript', 'GraphQL', 'SNS, SQS, Lambda', 'Snowflake', 'Datadog'],
+ { id: 'allergan', y: '2024–2025', co: 'Allergan Data Labs (AbbVie)', role: 'Senior Backend Engineer', tags: ['Node.js', 'TypeScript', 'GraphQL', 'SNS, SQS, Lambda', 'PostgreSQL', 'Snowflake', 'Datadog'],
   es: ['Correo a gran volumen para clínicas, con colas y eventos en AWS.', [
    ['La plataforma de marketing de clínicas enviaba correo a gran volumen.', 'Arquitectura orientada a eventos con SNS, SQS y Lambda.', 'El envío quedó desacoplado, detrás de colas.'],
    ['Cada clínica nueva necesitaba una configuración inicial.', 'Endpoint batch con permisos por rol multi-tenant.', 'Configuración inicial automatizada.'],
@@ -74,7 +74,7 @@ export const JOBS = [
    ['The clinic marketing platform sent email at high volume.', 'Event-driven architecture with SNS, SQS and Lambda.', 'Sending was decoupled, behind queues.'],
    ['Every new clinic needed an initial setup.', 'Batch endpoint with multi-tenant, role-based permissions.', 'Initial setup automated.'],
    ['The service had to respond outside office hours too.', 'On-call rotations, with observability and monitoring in Datadog.', 'Direct responsibility for the health of the system in production.']]] },
- { id: 'intel', y: '2021–2024', co: 'Intel', role: 'Software Engineer', tags: ['Angular', 'Node.js', 'TypeScript', 'Docker', 'Kubernetes', 'GitHub Actions', 'Cypress', 'SonarQube'],
+ { id: 'intel', y: '2021–2024', co: 'Intel', role: 'Software Engineer', tags: ['Angular', 'Node.js', 'TypeScript', 'MySQL', 'Docker', 'Kubernetes', 'GitHub Actions', 'Cypress', 'SonarQube'],
   es: ['CI/CD del equipo y mentoría en una plataforma interna de ingeniería.', [
    ['Plataforma interna full stack con Angular y Node.js.', 'CI/CD con Docker, GitHub Actions y Kubernetes.', 'Fui responsable del CI/CD del equipo.'],
    ['Se incorporaban ingenieros nuevos.', 'Mentoría, code review, SonarQube y pruebas con Cypress.', 'Incorporación acompañada y pruebas automatizadas.']]],
@@ -133,7 +133,7 @@ export const CASES = [
   en: ['From one process to 64, and why it was not 64 times faster', { ctx: 'Prot-SpaM rebuilds phylogenetic trees by comparing proteomes. With 300 species, the sequential reference takes more than 31 hours.', role: 'Individual master’s thesis. The original algorithm belongs to another team; the distributed-memory version is mine.', how: 'Species split into blocks, in C++ and MPI. Each process requests only the remote species it needs.', decs: 'I compared blocking and non-blocking sends. The latter win as processes grow, but their buffers must stay alive and failures get harder to handle.', rel: 'A clean sequential version is the reference: the parallel ones must give the same results.', res: 'With 64 species and 64 processes, 6.88 times faster than with one; with blocking sends, 5.42. With 256 processes and 300 species, the non-blocking version did not finish.', learn: 'More processes are not enough: efficiency fell to 11% because the load stays uneven.' }] },
 ];
 
-export const SKILLS = { be: ['Node.js', 'TypeScript', 'Express', 'REST', 'GraphQL (Apollo)', 'SNS, SQS', 'RabbitMQ', 'SonarQube'], cl: ['AWS Lambda', 'S3', 'DynamoDB', 'Docker', 'Kubernetes', 'GitHub Actions', 'Datadog', 'PostgreSQL', 'MongoDB', 'Snowflake'], fe: ['React', 'Angular', 'Jest', 'Cypress'] };
+export const SKILLS = { be: ['Node.js', 'TypeScript', 'Express', 'REST', 'GraphQL (Apollo)', 'SNS, SQS', 'RabbitMQ', 'SonarQube'], cl: ['AWS Lambda', 'S3', 'DynamoDB', 'Docker', 'Kubernetes', 'GitHub Actions', 'Datadog', 'PostgreSQL', 'MySQL', 'MongoDB', 'Snowflake'], fe: ['React', 'Angular', 'Jest', 'Cypress'] };
 
 export const CHIPS = [
  { k: 'fit', es: 'Tengo una vacante', en: 'I have a job post' },
@@ -167,7 +167,7 @@ export const FACTS = [
  { ask: /(tu|your) (e-?mail|correo|contacto|linkedin)|contactar|contact(arte| you)|reach you/i, to: 'contact', es: `Mi email es ${LINKS.mail}. También estoy en LinkedIn y GitHub.`, en: `My email is ${LINKS.mail}. I’m also on LinkedIn and GitHub.` },
  { ask: /certific|certified/i, to: 'about', es: 'En mi CV no figura ninguna certificación. Mi formación es un máster y una licenciatura en computación.', en: 'My CV lists no certifications. My education is a master’s and a bachelor’s in computing.' },
  { ask: /\bpython\b/i, to: 'skills', es: 'Estoy aprendiendo Python ahora, con proyectos Lab como mcp-docs-search. No es experiencia de producción ni nivel senior.', en: 'I’m learning Python now, through Lab projects such as mcp-docs-search. It isn’t production experience or a senior skill.' },
- { ask: /bases? de datos|databases?|\b(no)?sql\b/i, to: 'skills', es: 'En mis trabajos he usado MongoDB, DynamoDB y Snowflake para reportes. PostgreSQL y SQLite, en proyectos personales.', en: 'At work I’ve used MongoDB, DynamoDB, and Snowflake for reporting. PostgreSQL and SQLite, in personal projects.' },
+ { ask: /bases? de datos|databases?|\b(no)?sql\b/i, to: 'skills', es: 'En el trabajo he usado PostgreSQL y Snowflake en Allergan, MySQL en Intel, y MongoDB y DynamoDB en Laureate. SQLite, en proyectos personales.', en: 'At work I’ve used PostgreSQL and Snowflake at Allergan, MySQL at Intel, and MongoDB and DynamoDB at Laureate. SQLite, in personal projects.' },
 ];
 
 // s: professional experience, b: used in the past or lightly, p: personal projects,
@@ -175,9 +175,9 @@ export const FACTS = [
 // (named fourth), n: not in the CV.
 export const TERMS = [
  [/\bnode(\.?js)?\b/i, 'Node.js', 's'], [/\btypescript\b/i, 'TypeScript', 's'], [/\bjavascript\b/i, 'JavaScript', 's'], [/\bgraphql\b/i, 'GraphQL', 's'], [/\brest(ful)?\b(?= *(api|\/|,|y|and|\.|$))/im, 'REST', 's'], [/\bexpress\b/i, 'Express', 's'],
- [/\baws\b/i, 'AWS', 's'], [/\blambda\b/i, 'Lambda', 's'], [/\b(sqs|sns)\b/i, 'SNS/SQS', 's'], [/\brabbitmq\b/i, 'RabbitMQ', 's'], [/\bdynamodb\b/i, 'DynamoDB', 's'], [/\bmongo(db)?\b/i, 'MongoDB', 's'], [/\bpostgres(ql)?\b/i, 'PostgreSQL', 'p'], [/\bsupabase\b/i, 'Supabase', 'p'], [/\bfirestore\b/i, 'Firestore', 'p'], [/\bsqlite\b/i, 'SQLite', 'p'],
+ [/\baws\b/i, 'AWS', 's'], [/\blambda\b/i, 'Lambda', 's'], [/\b(sqs|sns)\b/i, 'SNS/SQS', 's'], [/\brabbitmq\b/i, 'RabbitMQ', 's'], [/\bdynamodb\b/i, 'DynamoDB', 's'], [/\bmongo(db)?\b/i, 'MongoDB', 's'], [/\bpostgres(ql)?\b/i, 'PostgreSQL', 's'], [/\bsupabase\b/i, 'Supabase', 'p'], [/\bfirestore\b/i, 'Firestore', 'p'], [/\bsqlite\b/i, 'SQLite', 'p'],
  [/\breact\b(?! native)/i, 'React', 's'], [/\bangular\b/i, 'Angular', 's'], [/\bdocker\b/i, 'Docker', 's'], [/\b(kubernetes|k8s)\b/i, 'Kubernetes', 's'], [/\bgithub actions\b/i, 'GitHub Actions', 's'], [/\bci ?\/ ?cd\b/i, 'CI/CD', 's'], [/\bdatadog\b/i, 'Datadog', 's'], [/\bjest\b/i, 'Jest', 's'], [/\bcypress\b/i, 'Cypress', 's'],
- [/\bjava\b/i, 'Java', 'b'], [/\bphp\b/i, 'PHP', 'b'], [/\bc#/i, 'C#', 'b'], [/\bsnowflake\b/i, 'Snowflake', 'b'], [/\bselenium\b/i, 'Selenium', 'b'], [/\bsap\b/i, 'SAP HANA/UI5', 'b'], [/\bmysql\b/i, 'MySQL', 'b'],
+ [/\bjava\b/i, 'Java', 'b'], [/\bphp\b/i, 'PHP', 'b'], [/\bc#/i, 'C#', 'b'], [/\bsnowflake\b/i, 'Snowflake', 'b'], [/\bselenium\b/i, 'Selenium', 'b'], [/\bsap\b/i, 'SAP HANA/UI5', 'b'], [/\bmysql\b/i, 'MySQL', 's'],
  [/\bc\+\+/i, 'C++', 'm'], [/\bcuda\b/i, 'CUDA', 'm'], [/\bmpi\b/i, 'MPI', 'm'], [/\bspark\b/i, 'Spark (nociones / basics)', 'm'], [/\bmap ?reduce\b/i, 'MapReduce (nociones / basics)', 'm'],
  [/\bpython\b/i, 'Python', 'l'], [/\b(llms?|gemini|openai|generative ai|ia generativa)\b/i, 'LLMs', 'l'], [/\bmcp\b/i, 'MCP', 'l'],
  [/\bGo\b(?= *(,|\/|\.|\)|$))|\bgolang\b/m, 'Go', 'n'], [/\brust\b/i, 'Rust', 'n'], [/\bruby\b/i, 'Ruby', 'n'], [/\bvue(\.?js)?\b/i, 'Vue', 't', 'React, Angular'], [/\bkafka\b/i, 'Kafka', 't', 'RabbitMQ, SNS/SQS'], [/\bnest(\.?js)\b/i, 'NestJS', 't', 'Node.js, Express'], [/\bjenkins\b/i, 'Jenkins', 't', 'GitHub Actions'], [/\b(grafana|prometheus|new relic)\b/i, 'Grafana / Prometheus / New Relic', 't', 'Datadog'], [/\bterraform\b/i, 'Terraform', 'n'], [/\bazure\b/i, 'Azure', 't', 'AWS'], [/\b(gcp|google cloud)\b/i, 'GCP', 't', 'AWS'], [/\bsalesforce\b/i, 'Salesforce', 'n'], [/\bcrm\b/i, 'CRM', 'n'], [/\berp\b/i, 'ERP', 'n'], [/\bfirebird\b/i, 'Firebird', 'n'], [/\bodoo\b/i, 'Odoo', 'n'], [/\.net\b/i, '.NET', 'n'], [/\bspring\b/i, 'Spring', 'n'], [/\bdjango\b/i, 'Django', 'n'], [/\bfastapi\b/i, 'FastAPI', 'n'], [/\blaravel\b/i, 'Laravel', 'n'], [/\bkotlin\b/i, 'Kotlin', 'n'], [/\breact native\b/i, 'React Native', 'n'], [/\b(machine learning|pytorch|tensorflow)\b/i, 'Machine learning', 'n'], [/\brag\b/i, 'RAG', 'n'], [/\bcertificaci[oó]n(es)?\b|\bcertifi(ed|cations?)\b/i, 'Certificación / Certification', 'n'],
