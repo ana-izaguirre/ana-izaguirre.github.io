@@ -60,8 +60,10 @@ for (const [size, screens] of [[24, [[320, 568], [390, 844], [1280, 720]]], [32,
           const opener = page.locator(`[data-open=${id}]:visible`).first();
           if (!(await opener.count())) continue;
           await opener.click();
+          await expect(page.locator(`#${id}`)).toBeVisible(); // the assistant loads on first use
           expect(await page.locator(`#${id}`).evaluate((d) => d.scrollWidth - d.clientWidth), `${path} ${width} ${id}`).toBeLessThanOrEqual(1);
           await page.keyboard.press('Escape');
+          await expect(page.locator(`#${id}`)).toBeHidden();
         }
         await page.close();
       }
