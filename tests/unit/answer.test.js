@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAssistant, looksLikeOffer, MAX_OFFER } from '../../js/answer.js';
-import { CASES, JOBS, PROJECTS } from '../../js/content.js';
+import { CASES, JOBS, PROJECTS, TERMS } from '../../js/content.js';
 
 const es = createAssistant('es');
 const en = createAssistant('en');
@@ -36,13 +36,13 @@ test('the matcher sorts technologies by real level', () => {
   assert.deepEqual(Object.fromEntries(blocks), {
     [es.t.fit_s]: 'Node.js: Allergan, Intel, AutoFi\nTypeScript: Allergan, Intel, AutoFi\nAWS: Allergan, Laureate\nPostgreSQL: Allergan\nSonarQube: Intel, AutoFi', [es.t.fit_b]: 'Java, PHP', [es.t.fit_m]: 'C++', [es.t.fit_p]: 'SQLite', [es.t.fit_l]: 'Python', [es.t.fit_t]: 'Kafka (RabbitMQ, SNS/SQS)', [es.t.fit_n]: 'Terraform',
   });
-  assert.equal(text[0], 'Reconozco 12 tecnologías; 5 con experiencia profesional demostrada.');
+  assert.equal(text[0], 'De 12 tecnologías que reconozco, he usado 5 en el trabajo.');
 });
 
 test('the matcher counts evidence and never rates the fit', () => {
-  assert.equal(en.fit('Rust and Ruby').text[0], 'I recognise 2 technologies; 0 with demonstrated professional experience.');
-  assert.equal(en.fit('React').text[0], 'I recognise 1 technology; 1 with demonstrated professional experience.');
-  assert.equal(es.fit('React').text[0], 'Reconozco 1 tecnología; 1 con experiencia profesional demostrada.');
+  assert.equal(en.fit('Rust and Ruby').text[0], 'Of 2 technologies I recognise, I’ve used 0 at work.');
+  assert.equal(en.fit('React').text[0], 'Of 1 technology I recognise, I’ve used 1 at work.');
+  assert.equal(es.fit('React').text[0], 'De 1 tecnología que reconozco, he usado 1 en el trabajo.');
   for (const a of [es, en]) assert.doesNotMatch(JSON.stringify(a.fit('Node.js, AWS and Rust')), /%|encaje|high fit|low fit/i);
 });
 
@@ -130,6 +130,22 @@ test('a job post also gets an answer on years, English, place and permit', () =>
   assert.equal(conditions(en, 'React'), undefined);
   assert.deepEqual(en.fit('We are hybrid').text, []);
   assert.match(es.fit('React').report, /anaizaguirre\.com\/$/);
+});
+
+test('for something used at work it names the companies and quotes the job, not a list of skills', () => {
+  const answer = es.ask('¿Has usado PostgreSQL?');
+  assert.equal(answer.text[0], 'Sí, en Allergan.');
+  assert.match(titles(answer)[0], /^Allergan/);
+  assert.equal(answer.link.href, '#allergan');
+  assert.equal(es.ask('¿Has usado MySQL?').text[0], 'Sí, en Intel, INFOP.');
+  assert.equal(en.ask('Have you used React?').text[0], 'Yes, at AutoFi, Laureate.');
+});
+
+test('nothing she has used at work is ever answered as missing', () => {
+  for (const [, name, level] of TERMS.filter(([, , l]) => l === 's')) for (const [a, question] of [[es, `¿Has usado ${name}?`], [en, `Have you used ${name}?`]]) {
+    const [said] = a.ask(question).text;
+    assert.match(said ?? '', /^(Sí|Yes|En el trabajo|At work)/, `${level} ${question}: ${said}`);
+  }
 });
 
 test('a job post is told from a question', () => {

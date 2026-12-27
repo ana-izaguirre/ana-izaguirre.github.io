@@ -135,6 +135,30 @@ test('works when storage is blocked', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
+test('a job post is compared from the page, with an example to try', async ({ page }) => {
+  await visit(page, '/en/');
+  const form = page.locator('#match form');
+  await form.locator('.btn').first().click(); // empty: the browser asks for the text
+  await expect(page.locator('#chat')).toBeHidden();
+  await form.locator('textarea').fill('React and Kafka, 3 years of experience');
+  await form.locator('.btn').first().click();
+  await expect(page.locator('.msg').last()).toContainText('React: AutoFi, Laureate');
+  await expect(page.locator('.msg').last()).toContainText('I have more than 8');
+  await expect(page.locator('#log')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-act=example]').click();
+  await expect(page.locator('.msg').last()).toContainText('PostgreSQL: Allergan');
+  await expect(page.locator('.me')).toHaveCount(1); // each comparison starts clean
+});
+
+test('the cover says she is available and has a work permit, and the header repeats no name', async ({ page }) => {
+  await visit(page);
+  await expect(page.locator('.avail li')).toHaveText(['Disponible ya', 'Permiso de trabajo', 'Presencial en Zaragoza, híbrido o remoto']);
+  await expect(page.locator('.brand')).toBeHidden();
+  await page.evaluate(() => { location.hash = 'about'; });
+  await expect(page.locator('.brand')).toBeVisible();
+});
+
 test('a link to a job opens it, on arrival and later', async ({ page }) => {
   await visit(page, '/#intel');
   await expect(page.locator('#intel')).toHaveAttribute('open', '');
@@ -198,6 +222,15 @@ test('the 30-second summary opens, downloads the CV and closes', async ({ page }
     await expect(page.locator('#tldr')).toBeHidden();
     await opener.click();
   }
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('opening the assistant does not bring up the keyboard', async ({ page }) => {
+    await visit(page);
+    await page.locator('.dock [data-open=chat]').click();
+    await expect(page.locator('#log')).toBeFocused();
+  });
 });
 
 test.describe('on a phone', () => {

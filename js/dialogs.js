@@ -10,18 +10,27 @@ function outside(event, dialog) {
   return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
 }
 
-async function open(id) {
+async function open(id, start = (chat) => chat.startChat()) {
   const dialog = document.getElementById(id);
   if (id === 'chat') {
     // Loaded on first use: most visits never need the assistant's code.
-    const { startChat } = await import('./chat.js');
+    const chat = await import('./chat.js');
     if (matchMedia(ROOMY).matches) dialog.show(); else dialog.showModal();
-    startChat();
+    start(chat);
   } else dialog.showModal();
 }
 
 export function initDialogs() {
   for (const button of $$('[data-open]')) button.addEventListener('click', () => open(button.dataset.open));
+  const offer = $('#match textarea');
+  $('#match form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    open('chat', (chat) => chat.compare(offer.value.trim()));
+  });
+  $('[data-act=example]').addEventListener('click', (event) => {
+    offer.value = event.currentTarget.dataset.text;
+    offer.form.requestSubmit();
+  });
   for (const dialog of $$('dialog')) {
     dialog.addEventListener('click', (event) => {
       const link = event.target.closest('a[href^="#"]');

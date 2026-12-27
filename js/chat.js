@@ -121,4 +121,13 @@ mic.addEventListener('click', () => { reader.stop(); dictation.toggle(); });
 dialog.addEventListener('close', () => { reader.stop(); dictation.stop(); });
 reset();
 
-export function startChat() { field.focus(); }
+/** On a touch screen the keyboard would cover the suggestions, so it waits for a tap. */
+export function startChat() { (matchMedia('(pointer: coarse)').matches ? log : field).focus(); }
+
+/** A job post sent from the page: straight to the comparison. */
+export function compare(offer) {
+  reset();
+  mine(offer);
+  reply(fit(offer));
+  log.focus();
+}
