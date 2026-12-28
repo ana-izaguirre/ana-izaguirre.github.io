@@ -146,11 +146,12 @@ was decided, why, and what would change the decision.
   private: they never leave the page. Dictation is the exception, because some
   browsers transcribe on their provider's servers, and the page says so.
 
-## D14. Motion is the fireflies, with a switch
+## D14. Motion on the cover ends within five seconds
 
-- **Decision.** Only the cover's lights move by themselves. "Lights off" hides
-  them; `prefers-reduced-motion` stops them.
+- **Decision.** The fireflies float in and stay lit. There is no switch, and
+  `prefers-reduced-motion` shows them already in place.
 - **Why.** WCAG 2.2.2 asks for a way to stop motion longer than five seconds.
+  Until December 2026 they never stopped, and "Lights off" was that way.
 
 ## D15. Production is Cloudflare Workers
 

@@ -21,7 +21,6 @@ const ICON = {
   right: line('M5 12h14M13 6l6 6-6 6'), up: line('M12 19V5M6 11l6-6 6 6'), file: line(['M14 3H6v18h12V7zM14 3v4h4', 'M12 10v7M9 14l3 3 3-3']),
   close: line('M6 6l12 12M18 6L6 18'), menu: line('M4 7h16M4 12h16M4 17h16'),
   chat: line('M4 5h16v11H11l-5 4v-4H4zM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01'),
-  bulb: line('M9 18h6M10 21h4M8.500 15A6.500 6.500 0 1 1 15.500 15c-.6.500-.9 1.200-.9 2H9.400c0-.8-.3-1.500-.9-2z'),
   sun: line(['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400']),
   home: line('M4 11l8-7 8 7M6.500 9.500V20h11V9.500'), exp: line('M4 8h16v11H4zM9 8V5h6v3M4 13h16'), proj: line('M8 7l-5 5 5 5M16 7l5 5-5 5'), mail: line('M3 6h18v12H3zM3 7l9 7 9-7'),
   bin: line('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5'), mic: line('M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'),
@@ -36,11 +35,11 @@ const external = (href, body, cls = '', label = '') => `<a${cls && ` class="${cl
 const tags = (list) => `<p class="small tags">${esc(list.join(', '))}</p>`;
 
 /** Fireflies: x%, y%, sparse and around the portrait, never behind the text. */
-const FLIES = [[54, 24], [58, 46], [61, 13], [56, 70], [66, 20], [88, 15], [92, 36], [89, 55], [96, 66], [60, 86], [81, 8], [97, 86], [63, 58], [94, 24]];
-const flies = FLIES.map(([x, y], i) => `<i${i % 4 === 1 ? ' class="tail"' : ''} style="left:${x}%;top:${y}%;--x:${(i % 2 ? -1 : 1) * (26 + i * 2)}px;--y:${-28 - i * 2}px;--d:${9 + (i % 5) * 2}s;--w:${3 + (i % 4)}s;--s:${(0.6 + (i % 3) * 0.35).toFixed(2)}"></i>`).join('');
+const FLIES = [[56, 30], [60, 62], [91, 16], [94, 52], [63, 12], [97, 80]];
+const flies = FLIES.map(([x, y], i) => `<i style="left:${x}%;top:${y}%;--x:${(i % 2 ? -1 : 1) * (40 + i * 6)}px;--y:${50 + i * 6}px;--d:${(3 + (i % 3) * 0.6).toFixed(1)}s;--s:${(0.6 + (i % 3) * 0.3).toFixed(2)}"></i>`).join('');
 
-/** Runs before the first paint: theme, lights and the old ?lang=en links. */
-const BOOT = `(function(d){function g(k){try{return localStorage.getItem(k)}catch(e){}}var t=g('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(t==='light'){d.dataset.theme='light';document.querySelector('meta[name=theme-color]').content='#F5F2FB'}if(g('lights')==='off')d.dataset.lights='off';if(d.lang==='es'&&/[?&]lang=en/.test(location.search))location.replace('/en/'+location.hash)})(document.documentElement)`;
+/** Runs before the first paint: theme and the old ?lang=en links. */
+const BOOT = `(function(d){function g(k){try{return localStorage.getItem(k)}catch(e){}}var t=g('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(t==='light'){d.dataset.theme='light';document.querySelector('meta[name=theme-color]').content='#F5F2FB'}if(d.lang==='es'&&/[?&]lang=en/.test(location.search))location.replace('/en/'+location.hash)})(document.documentElement)`;
 
 const MODULES = readdirSync(new URL('../js/', import.meta.url)).filter((f) => f.endsWith('.js')).sort();
 const importMap = JSON.stringify({ imports: Object.fromEntries(MODULES.map((f) => [`/js/${f}`, versioned(`js/${f}`)])) });
@@ -122,7 +121,6 @@ function page(lang) {
   const social = `${external(LINKS.in, ICON.linkedin, 'ico', 'LinkedIn')}${external(LINKS.gh, ICON.github, 'ico', 'GitHub')}`;
   const cvLink = (cls, body, label = '') => `<a class="${cls}" href="${LINKS.cv[lang]}" download${label && ` aria-label="${label}" data-tip="${label}"`} data-busy="${t.dl_busy}" data-done="${t.dl_done}" data-fail="${t.dl_err}">${body}</a>`;
   const themeData = `data-act="theme" aria-pressed="true"`;
-  const lights = (cls) => `<button class="${cls}" data-act="lights" data-on="${t.motion_on}" data-off="${t.motion_off}">${ICON.bulb}<span>${t.motion_off}</span></button>`;
   const closeButton = `<button class="ico" data-close aria-label="${t.close}">${ICON.close}</button>`;
   const nav = [['exp', 'nav_exp'], ['proj', 'nav_proj'], ['about', 'nav_about'], ['contact', 'nav_contact']];
   const link = ([id, key]) => `<a href="#${id}">${t[key]}</a>`;
@@ -159,7 +157,7 @@ ${printed}
 <div class="cta"><a class="btn big" href="#contact">${t.talk}</a><button class="btn big ghost" data-open="tldr">${t.tldr}</button><span class="social">${social}</span></div>
 </div>
 <div class="portrait"><span class="halo" aria-hidden="true"></span><picture><source type="image/avif" srcset="${srcset('avif')}" sizes="${sizes}"><img src="/img/ana-560.webp" srcset="${srcset('webp')}" sizes="${sizes}" width="1120" height="1125" fetchpriority="high" alt="${esc(t.portrait)}"></picture></div>
-</div>${lights('lights')}</section>
+</div></section>
 
 <section class="sec" id="match" aria-labelledby="h-match"><div class="wrap">
 <div><h2 id="h-match">${t.match_h}</h2><p class="lead">${esc(t.match_p)}</p></div>
@@ -187,7 +185,7 @@ ${section('contact', t.ct_h, '', `<p class="say">${esc(t.ct_p)}</p>
 <p id="toast" role="status"></p>
 
 <dialog id="menu" class="drawer" aria-labelledby="menu-t"><div class="dh"><h2 id="menu-t">${t.menu_t}</h2>${closeButton}</div>
-${[['top', 'home'], nav[0], nav[1], ['skills', 'chip_skills'], nav[2], nav[3]].map(link).join('')}${lights('')}</dialog>
+${[['top', 'home'], nav[0], nav[1], ['skills', 'chip_skills'], nav[2], nav[3]].map(link).join('')}</dialog>
 
 <dialog id="tldr" class="modal" aria-labelledby="tldr-t"><div class="dh"><h2 id="tldr-t">${t.tldr}</h2>${closeButton}</div>
 ${printed}

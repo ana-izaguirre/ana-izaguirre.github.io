@@ -41,3 +41,10 @@ test.describe('with reduced motion', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 });
+
+test('everything on the cover is still within five seconds, so it needs no pause button', async ({ page }) => {
+  await page.goto('/');
+  const ends = await page.evaluate(() => document.getAnimations().filter((a) => a.effect.target.closest('.hero')).map((a) => a.effect.getComputedTiming().endTime));
+  expect(ends.length).toBeGreaterThan(3); // the name and the fireflies
+  for (const end of ends) expect(end).toBeLessThanOrEqual(5000);
+});
