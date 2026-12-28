@@ -49,22 +49,16 @@ test('the language link keeps the section, and old ?lang=en links still work', a
   await expect(page).toHaveURL(/\/en\/$/);
 });
 
-test('theme and lights change, and are remembered', async ({ page }) => {
+test('the theme changes and is remembered', async ({ page }) => {
   await visit(page);
   await page.locator('.bar [data-act=theme]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#F5F2FB');
-  await page.locator('.lights').click();
-  await expect(page.locator('.lights')).toHaveText('Encender luces');
-  await expect(page.locator('.flies')).toHaveCSS('opacity', '0');
   await page.reload();
   await ready(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await expect(page.locator('.lights')).toHaveText('Encender luces');
-  await page.locator('.lights').click();
   await page.locator('.bar [data-act=theme]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('.flies')).toHaveCSS('opacity', '1');
 });
 
 test('without a choice of theme, the system decides', async ({ page }) => {
@@ -273,7 +267,7 @@ test.describe('on a phone', () => {
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
 
-  test('the menu traps focus, navigates and turns the lights off', async ({ page }) => {
+  test('the menu traps focus and navigates', async ({ page }) => {
     await visit(page);
     await page.locator('[data-open=menu]').click();
     for (let i = 0; i < 12; i++) {
@@ -283,9 +277,6 @@ test.describe('on a phone', () => {
     await page.locator('#menu a[href="#about"]').click();
     await expect(page.locator('#menu')).toBeHidden();
     await expect(page.locator('#h-about')).toBeInViewport();
-    await page.locator('[data-open=menu]').click();
-    await page.locator('#menu [data-act=lights]').click();
-    await expect(page.locator('.flies')).toHaveCSS('opacity', '0');
   });
 
   test('the assistant is modal and closes when it sends you to a section', async ({ page }) => {
@@ -315,7 +306,7 @@ test('on paper: name, addresses and the whole journey, without controls', async 
   await visit(page);
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('main > .on-paper')).toContainText('ana.izaguirrematamoros@gmail.com');
-  for (const hidden of ['.bar', '.fab', '.flies', '.lights', '#chat']) await expect(page.locator(hidden)).toBeHidden();
+  for (const hidden of ['.bar', '.fab', '.flies', '#chat']) await expect(page.locator(hidden)).toBeHidden();
   await expect(page.locator('.rows')).toBeVisible();
   await expect(page.locator('#intel .open')).toBeVisible();
   await page.emulateMedia({ media: 'screen' });

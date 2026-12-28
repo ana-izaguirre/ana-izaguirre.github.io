@@ -1,5 +1,5 @@
-// Theme and lights. Both are applied before the first paint by the inline
-// script in <head>; here they only change and get remembered.
+// The theme is applied before the first paint by the inline script in <head>;
+// here it only changes and gets remembered.
 import { $, $$ } from './dom.js';
 
 const root = document.documentElement;
@@ -25,19 +25,7 @@ function toggleTheme() {
   else changeTheme();
 }
 
-function showLights() {
-  for (const button of $$('[data-act=lights]')) $('span', button).textContent = root.dataset.lights === 'off' ? button.dataset.on : button.dataset.off;
-}
-
-function toggleLights() {
-  root.dataset.lights = root.dataset.lights === 'off' ? 'on' : 'off';
-  remember('lights', root.dataset.lights);
-  showLights();
-}
-
 export function initPreferences() {
   for (const button of $$('[data-act=theme]')) button.addEventListener('click', toggleTheme);
-  for (const button of $$('[data-act=lights]')) button.addEventListener('click', toggleLights);
-  showLights();
   showTheme();
 }
